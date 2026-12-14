@@ -20,6 +20,8 @@ export const lineupConfig = {
   hold: 0.8, // still frame at the end of the pin
   idle: { rotate: 10, duration: 5 },
   spin: { duration: 1.1, ease: 'power2.inOut' }, // one turn on hover / tap
+  // Phones: the lineup is a swipeable slider (bindLineupSlider).
+  slider: { start: 'orange', every: 3200, pauseAfterTouch: 7000, active: 0.6 }, // ms, ms, visible fraction
 };
 
 /** Cartoon fruit cutouts (scripts/blender/fruit.py, encoded by scripts/encode-frames.mjs). */
@@ -37,7 +39,7 @@ export function renderLineup(): string {
 <section class="scene lineup" id="lineup" aria-label="Ingredients">
   <div class="lineup__tints" aria-hidden="true">${l.order.map((id) => `<span class="lineup__tint lineup__tint--${id}"></span>`).join('')}</div>
   <h2 class="lineup__title">${l.title}</h2>
-  <p class="note lineup__hint">${l.hint}</p>
+  <p class="note lineup__hint"><span class="lineup__hint-wide">${l.hint}</span><span class="lineup__hint-phone">${l.hintPhone}</span></p>
 
   <div class="lineup__fruit" aria-hidden="true">
     ${fruit.map((f) => `<img class="fruit fruit--${f.id}" src="${f.src}" data-depth="${f.depth}" data-side="${f.side}" width="${f.width}" height="${f.height}" alt="" loading="lazy" />`).join('')}
@@ -67,6 +69,7 @@ export function renderLineup(): string {
       })
       .join('')}
   </ul>
+  <div class="lineup__dots">${l.order.map((id) => `<button type="button" data-flavour="${id}" aria-label="${l.slide} ${flavours[id].name}"></button>`).join('')}</div>
 </section>`;
 }
 
@@ -105,8 +108,9 @@ function select(btn: HTMLButtonElement | null) {
   const item = btn?.closest<HTMLElement>('.lineup__item');
   if (item) {
     scene.dataset.tint = item.dataset.flavour;
-    spin(item);
+    if (!slider) spin(item); // phones: no spin, so the big turn frames never download there
   } else delete scene.dataset.tint;
+  document.querySelectorAll<HTMLElement>('.lineup__dots button').forEach((d) => d.setAttribute('aria-current', String(d.dataset.flavour === item?.dataset.flavour)));
 }
 
 /** Drops the selection (and its wash) when the stage scrolls back out of the lineup. */
@@ -123,6 +127,12 @@ export function bindLineup(): void {
   const list = document.querySelector<HTMLElement>('.lineup__bottles')!;
   document.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLButtonElement>('.lineup__bottle');
+    if (slider) {
+      // Phones: the centred bottle is the chosen one; tapping another (or a dot) slides to it.
+      const id = (btn?.closest<HTMLElement>('.lineup__item') ?? (e.target as Element).closest<HTMLElement>('.lineup__dots button'))?.dataset.flavour;
+      if (id) slider.go(id);
+      return;
+    }
     select(btn && btn.getAttribute('aria-pressed') !== 'true' ? btn : null);
   });
   if (window.matchMedia('(hover: hover)').matches) {
@@ -194,4 +204,72 @@ export function addLineup(tl: gsap.core.Timeline, at: number): void {
   // Everything has landed: the "Ingredients" pill scrolls here, past the zoom before it.
   const settled = Math.max(end, at + c.labels.at + c.labels.duration, at + c.fruit.at + c.fruit.duration);
   tl.addLabel('lineupSettled', settled).to({}, { duration: c.hold }, settled);
+}
+
+/** The phone slider while it's set up (bindLineupSlider), so taps slide instead of toggling. */
+let slider: { go: (id: string) => void } | null = null;
+
+/**
+ * Phones: the lineup becomes a swipeable slider, one big bottle per slide (CSS scroll-snap).
+ * The centred bottle is the chosen one: its ingredient card shows and the scene washes to its
+ * flavour. It moves on by itself while the scene is on screen, pausing after any touch; never
+ * with reduced motion. Returns the cleanup.
+ */
+export function bindLineupSlider(): () => void {
+  const c = lineupConfig.slider;
+  const list = document.querySelector<HTMLElement>('.lineup__bottles')!;
+  const items = Array.from(list.querySelectorAll<HTMLElement>('.lineup__item'));
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = -1;
+  let touchedAt = -Infinity;
+  let inView = false;
+
+  const left = (item: HTMLElement) => item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
+  const go = (id: string, smooth = !still) => {
+    const item = items.find((it) => it.dataset.flavour === id);
+    if (item) list.scrollTo({ left: left(item), behavior: smooth ? 'smooth' : 'auto' });
+  };
+  slider = { go: (id) => ((touchedAt = performance.now()), go(id)) };
+
+  // Whichever slide is mostly in view is the chosen one.
+  const pick = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (e.intersectionRatio < c.active) return;
+        const i = items.indexOf(e.target as HTMLElement);
+        if (i === current) return;
+        current = i;
+        select(items[i].querySelector<HTMLButtonElement>('.lineup__bottle'));
+      }),
+    { root: list, threshold: [c.active] },
+  );
+  items.forEach((it) => pick.observe(it));
+
+  // Auto-advance only while the scene is on screen.
+  const seen = new IntersectionObserver(([e]) => (inView = e.isIntersecting), { threshold: 0.4 });
+  seen.observe(list);
+  const touched = () => (touchedAt = performance.now());
+  list.addEventListener('pointerdown', touched, { passive: true });
+  list.addEventListener('touchstart', touched, { passive: true });
+  list.addEventListener('wheel', touched, { passive: true });
+  const timer = still
+    ? 0
+    : window.setInterval(() => {
+        if (!inView || document.hidden || performance.now() - touchedAt < c.pauseAfterTouch) return;
+        go(items[(Math.max(current, 0) + 1) % items.length].dataset.flavour!);
+      }, c.every);
+
+  requestAnimationFrame(() => go(c.start, false));
+
+  return () => {
+    slider = null;
+    pick.disconnect();
+    seen.disconnect();
+    clearInterval(timer);
+    list.removeEventListener('pointerdown', touched);
+    list.removeEventListener('touchstart', touched);
+    list.removeEventListener('wheel', touched);
+    list.scrollLeft = 0;
+    select(null);
+  };
 }

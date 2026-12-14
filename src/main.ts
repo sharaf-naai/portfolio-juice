@@ -25,7 +25,7 @@ import { renderHero, heroIntro, heroIdle } from './sections/hero';
 import { renderWave, addIntro } from './sections/wave';
 import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sections/features';
 import { bottleImage } from './content';
-import { renderLineup, lineupIdle, bindLineup, deselectLineup } from './sections/lineup';
+import { renderLineup, lineupIdle, bindLineup, bindLineupSlider, deselectLineup } from './sections/lineup';
 import { renderSqueeze } from './sections/squeeze';
 import { renderBenefits, addBenefits } from './sections/benefits';
 import { renderReviews, addReviews, bindReviews } from './sections/reviews';
@@ -123,6 +123,7 @@ function build() {
 
 function buildPhone() {
   mm.add(motionConfig.phone, () => addMobile());
+  mm.add('(max-width: 767px)', () => bindLineupSlider()); // with or without reduced motion
 }
 
 function toggle(a: gsap.core.Animation, on: boolean) {

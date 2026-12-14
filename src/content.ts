@@ -97,6 +97,8 @@ export const content = {
     // Ingredients lineup (5c). The headline plays in the zoom before it (5d).
     title: 'Nothing to hide.',
     hint: 'pick a bottle,\npeek inside',
+    hintPhone: 'swipe to\npeek inside',
+    slide: 'Show', // + flavour name: the slider dots' labels on phones
     card: { kcal: 'kcal', vitC: 'vitamin C', per: 'per bottle' },
     headline: ['Squeezed, just the', 'way you like it.'],
     order: ['mojito', 'orange', 'grape'] as FlavourId[],

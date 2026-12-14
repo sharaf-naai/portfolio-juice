@@ -19,7 +19,7 @@ img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 p { margin: 0; }
 h1, h2, h3 { margin: 0; font-weight: inherit; }
-ul { margin: 0; padding: 0; list-style: none; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .scene {
   position: relative;
@@ -130,12 +130,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   :root .stat__label { font-size: min(2.3vw, 2.8svh); }
   :root .hero__headline { font-size: min(17vw, 18svh); }
   :root .features__bottle { width: min(34vw, 26svh); }
-  :root .lineup { --u: min(1.9vw, 2.6svh); }
-  :root .lineup__bottle { width: min(17vw, 22svh); }
-  :root .is-side .lineup__bottle { width: calc(min(17vw, 22svh) * 0.78); }
-  :root .lineup { min-height: 150svh; }
-  :root .lineup .fruit { width: min(18vw, 20svh); }
   :root .lineup__title { font-size: min(9vw, 12svh); }
+  :root .lineup__item .lineup__bottle { width: min(30vw, 30svh); }
   :root .finale__bottle { width: min(24vw, 26svh); }
   :root .finale__bottle.is-side { width: calc(min(24vw, 26svh) * 0.82); }
 }

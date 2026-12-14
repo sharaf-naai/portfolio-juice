@@ -152,15 +152,66 @@
 .fruit--grape { right: 12%; top: 26%; transform: rotate(25deg); }
 .fruit--lime { right: 7%; bottom: 14%; width: calc(var(--u) * 10); }
 
+.lineup__dots, .lineup__hint-phone { display: none; }
+
+/* Phones: a swipeable slider (lineup.ts → bindLineupSlider). One big bottle per slide, the
+   neighbours peeking in; the centred one shows its card beneath it. */
 @media (max-width: 767px) {
-  .lineup { --u: 1.9vw; }
-  .lineup__title { top: 12vh; font-size: 9vw; }
-  .lineup__hint { left: auto; right: 6vw; top: calc(12vh + 12vw); }
-  .lineup__bottle { width: 17vw; }
-  .is-side .lineup__bottle { width: calc(17vw * 0.78); }
-  .lineup__label { font-size: 16px; }
-  .fruit--grape, .fruit--slice { display: none; }
-  .fruit { width: 18vw; }
-  .fruit--orange { left: 4%; top: auto; bottom: 36%; }
-  .fruit--lime { right: 4%; bottom: 40%; }
+  .lineup { --u: 1.9vw; height: auto; min-height: 0; padding: 4vh 0 6vh; }
+  .lineup__title, .lineup__hint { position: relative; left: auto; right: auto; top: auto; }
+  .lineup__title { font-size: 9vw; }
+  .lineup__hint { display: inline-block; margin-top: 10px; transform: rotate(-4deg); text-align: center; }
+  .lineup__hint-wide { display: none; }
+  .lineup__hint-phone { display: inline; }
+
+  .lineup__bottles {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    align-items: flex-start;
+    gap: 0;
+    margin-top: 2vh;
+    padding: 18px 21vw 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .lineup__bottles::-webkit-scrollbar { display: none; }
+  .lineup__item {
+    flex: 0 0 58vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    scroll-snap-align: center;
+  }
+  .lineup__item .lineup__bottle,
+  .lineup__item.is-side .lineup__bottle { order: 1; width: min(28vw, 14.5svh); }
+  .lineup__item.is-active .lineup__bottle { transform: translateY(-8px) scale(1.04); }
+  .lineup__label { display: none; }
+  .lineup__card {
+    order: 2;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin: 18px 0 0;
+    padding: 14px 12px;
+  }
+
+  .lineup__dots { display: flex; justify-content: center; gap: 10px; margin-top: 16px; position: relative; z-index: 3; }
+  .lineup__dots button {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.25;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .lineup__dots button[aria-current='true'] { opacity: 1; transform: scale(1.3); }
+
+  .lineup__fruit { display: none; } /* the peeking neighbours bring the colour */
 }
