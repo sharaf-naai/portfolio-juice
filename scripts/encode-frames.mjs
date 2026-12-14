@@ -4,6 +4,7 @@
 //                                                public/seq/orange/m_000….webp (mobile, 480 px)
 //                                                (+ .avif for both when AVIF is smaller overall)
 //   assets-src/render/<flavour>/still.png      →  public/img/bottle-<flavour>.webp (lineup / hero stills)
+//   (node scripts/encode-frames.mjs --stills: stills only)
 //   src/sequences.json                          ←  frame counts, sizes, formats, and a tiny blurred
 //                                                  placeholder (base64) for instant first paint
 //
@@ -24,9 +25,14 @@ const config = {
 };
 
 const kb = (n) => (n / 1024).toFixed(1);
-const manifest = { sequences: {} };
+// --stills: encode only the front stills (e.g. while the turn is still rendering) and keep
+// whatever sequences the manifest already lists.
+const stillsOnly = process.argv.includes('--stills');
+const manifestPath = `${root}src/sequences.json`;
+const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+const manifest = { sequences: stillsOnly ? previous.sequences ?? {} : {} };
 
-for (const id of config.sequences) {
+for (const id of stillsOnly ? [] : config.sequences) {
   const src = `${root}assets-src/render/${id}`;
   const frames = readdirSync(src).filter((f) => /^turn_\d+\.png$/.test(f)).sort();
   if (!frames.length) throw new Error(`no frames in ${src}`);

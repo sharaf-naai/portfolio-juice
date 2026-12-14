@@ -1,4 +1,10 @@
 {
   "sequences": {},
-  "stills": {}
+  "stills": {
+    "orange": {
+      "src": "/img/bottle-orange.webp",
+      "width": 800,
+      "height": 1440
+    }
+  }
 }
