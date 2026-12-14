@@ -4,7 +4,6 @@
 //                                                public/seq/orange/m_000….webp (mobile, 300 px)
 //                                                (+ .avif for both when AVIF is smaller overall)
 //   assets-src/render/<flavour>/still.png      →  public/img/bottle-<flavour>.webp (lineup / hero stills)
-//                                                public/img/bottle-orange-solid.webp (front view, glass filled with cream)
 //   assets-src/render/orange-hd/still.png      →  public/img/bottle-orange-hd.webp (2× still for the zoom)
 //   assets-src/render/orange/toss_001…049.png  →  public/seq/toss/d_000….webp (the flight; square, glass
 //                                                filled with cream so it stays solid in the air)
@@ -46,9 +45,11 @@ const kb = (n) => (n / 1024).toFixed(1);
 // --stills: encode only the front stills (e.g. while the turn is still rendering) and keep
 // whatever sequences the manifest already lists.
 const stillsOnly = process.argv.includes('--stills');
+// --toss: encode only the toss (e.g. while the turns are re-rendering); keep everything else.
+const tossOnly = process.argv.includes('--toss');
 const manifestPath = `${root}src/sequences.json`;
 const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
-const manifest = { sequences: stillsOnly ? previous.sequences ?? {} : {} };
+const manifest = tossOnly ? structuredClone(previous) : { sequences: stillsOnly ? previous.sequences ?? {} : {} };
 
 const renders = `${root}assets-src/render`;
 // Front-facing renders only (turn frames and stills): the toss tumbles, so it has its own box.
@@ -86,85 +87,6 @@ async function cropBox() {
 const crop = await cropBox();
 console.log('crop', crop);
 const cropped = (file) => sharp(file).extract(crop);
-
-for (const [id, keys] of stillsOnly ? [] : Object.entries(config.sequences)) {
-  const src = `${root}assets-src/render/${id}`;
-  const frames = existsSync(src) ? readdirSync(src).filter((f) => /^turn_\d+\.png$/.test(f)).sort() : [];
-  if (frames.length < config.turnFrames) {
-    console.warn(`skip ${id}: ${frames.length}/${config.turnFrames} turn frames rendered`);
-    if (previous.sequences?.[id]) manifest.sequences[id] = previous.sequences[id];
-    continue;
-  }
-  const sizes = Object.fromEntries(keys.map((k) => [k, config.sizes[k]]));
-  const out = `${root}public/seq/${id}`;
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
-
-  const totals = { webp: { d: 0, m: 0, s: 0 }, avif: { d: 0, m: 0, s: 0 } };
-  const ref = keys.includes('d') ? 'd' : keys[0]; // size the budget and AVIF choice are judged on
-  let maxD = 0;
-  for (const [i, f] of frames.entries()) {
-    const n = String(i).padStart(3, '0');
-    for (const [k, w] of Object.entries(sizes)) {
-      const base = cropped(`${src}/${f}`).resize({ width: Math.min(w, crop.width) });
-      const webp = await base.clone().webp(config.webp).toBuffer();
-      const avif = await base.clone().avif(config.avif).toBuffer();
-      writeFileSync(`${out}/${k}_${n}.webp`, webp);
-      writeFileSync(`${out}/${k}_${n}.avif`, avif);
-      totals.webp[k] += webp.length;
-      totals.avif[k] += avif.length;
-      if (k === ref) maxD = Math.max(maxD, Math.min(webp.length, avif.length));
-    }
-    process.stdout.write(`\r${id} ${i + 1}/${frames.length}`);
-  }
-  console.log();
-
-  // Keep AVIF only if it is smaller overall; WebP always ships as the fallback.
-  const useAvif = totals.avif[ref] < totals.webp[ref];
-  if (!useAvif) for (const f of readdirSync(out)) if (f.endsWith('.avif')) rmSync(`${out}/${f}`);
-
-  const placeholder = await cropped(`${src}/${frames[0]}`)
-    .resize({ width: config.placeholderWidth })
-    .webp({ quality: 40, alphaQuality: 50 })
-    .toBuffer();
-
-  manifest.sequences[id] = {
-    count: frames.length,
-    path: `/seq/${id}/`,
-    formats: useAvif ? ['avif', 'webp'] : ['webp'],
-    width: crop.width,
-    height: crop.height,
-    sizes,
-    placeholder: `data:image/webp;base64,${placeholder.toString('base64')}`,
-  };
-
-  for (const fmt of ['webp', 'avif']) {
-    const parts = keys.map((k) => `${k} ${kb(totals[fmt][k] / frames.length)} KB/frame (${(totals[fmt][k] / 1048576).toFixed(2)} MB)`);
-    console.log(`${id} ${fmt}: ${parts.join(', ')}`);
-  }
-  console.log(`${id}: shipping ${manifest.sequences[id].formats.join(' + ')}, largest ${ref} frame ${kb(maxD)} KB`);
-  const seqMB = Math.min(totals.webp[ref], totals.avif[ref]) / 1048576;
-  if (maxD / 1024 > config.budget.frameKB || seqMB > config.budget.sequenceMB) {
-    console.warn(`⚠ ${id} is over budget (≤ ${config.budget.frameKB} KB/frame, ≤ ${config.budget.sequenceMB} MB)`);
-  }
-}
-
-// Stills: hero/lineup bottles. Orange reuses the first turn frame (front view).
-mkdirSync(`${root}public/img`, { recursive: true });
-const stills = {};
-for (const id of ['orange', 'mojito', 'grape']) {
-  const src = id === 'orange' ? `${root}assets-src/render/orange/turn_001.png` : `${root}assets-src/render/${id}/still.png`;
-  if (!existsSync(src)) {
-    console.warn(`skip still ${id}: ${src} missing`);
-    continue;
-  }
-  const buf = await cropped(src).resize({ width: Math.min(config.stillWidth, crop.width) }).webp(config.webp).toBuffer();
-  writeFileSync(`${root}public/img/bottle-${id}.webp`, buf);
-  const m = await sharp(buf).metadata();
-  stills[id] = { src: `/img/bottle-${id}.webp`, width: m.width, height: m.height };
-  console.log(`still ${id}: ${kb(buf.length)} KB`);
-}
-manifest.stills = stills;
 
 // The toss (features.ts): the bottle tumbles through the air, solid, instead of showing what it
 // flies over: its glass is filled with cream. A pixel is inside the silhouette when it lies
@@ -251,9 +173,89 @@ if (stillsOnly) {
   if (maxD / 1024 > config.budget.frameKB || ref / 1048576 > config.budget.sequenceMB) console.warn('⚠ toss is over budget');
 }
 
+
+for (const [id, keys] of stillsOnly || tossOnly ? [] : Object.entries(config.sequences)) {
+  const src = `${root}assets-src/render/${id}`;
+  const frames = existsSync(src) ? readdirSync(src).filter((f) => /^turn_\d+\.png$/.test(f)).sort() : [];
+  if (frames.length < config.turnFrames) {
+    console.warn(`skip ${id}: ${frames.length}/${config.turnFrames} turn frames rendered`);
+    if (previous.sequences?.[id]) manifest.sequences[id] = previous.sequences[id];
+    continue;
+  }
+  const sizes = Object.fromEntries(keys.map((k) => [k, config.sizes[k]]));
+  const out = `${root}public/seq/${id}`;
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+
+  const totals = { webp: { d: 0, m: 0, s: 0 }, avif: { d: 0, m: 0, s: 0 } };
+  const ref = keys.includes('d') ? 'd' : keys[0]; // size the budget and AVIF choice are judged on
+  let maxD = 0;
+  for (const [i, f] of frames.entries()) {
+    const n = String(i).padStart(3, '0');
+    for (const [k, w] of Object.entries(sizes)) {
+      const base = cropped(`${src}/${f}`).resize({ width: Math.min(w, crop.width) });
+      const webp = await base.clone().webp(config.webp).toBuffer();
+      const avif = await base.clone().avif(config.avif).toBuffer();
+      writeFileSync(`${out}/${k}_${n}.webp`, webp);
+      writeFileSync(`${out}/${k}_${n}.avif`, avif);
+      totals.webp[k] += webp.length;
+      totals.avif[k] += avif.length;
+      if (k === ref) maxD = Math.max(maxD, Math.min(webp.length, avif.length));
+    }
+    process.stdout.write(`\r${id} ${i + 1}/${frames.length}`);
+  }
+  console.log();
+
+  // Keep AVIF only if it is smaller overall; WebP always ships as the fallback.
+  const useAvif = totals.avif[ref] < totals.webp[ref];
+  if (!useAvif) for (const f of readdirSync(out)) if (f.endsWith('.avif')) rmSync(`${out}/${f}`);
+
+  const placeholder = await cropped(`${src}/${frames[0]}`)
+    .resize({ width: config.placeholderWidth })
+    .webp({ quality: 40, alphaQuality: 50 })
+    .toBuffer();
+
+  manifest.sequences[id] = {
+    count: frames.length,
+    path: `/seq/${id}/`,
+    formats: useAvif ? ['avif', 'webp'] : ['webp'],
+    width: crop.width,
+    height: crop.height,
+    sizes,
+    placeholder: `data:image/webp;base64,${placeholder.toString('base64')}`,
+  };
+
+  for (const fmt of ['webp', 'avif']) {
+    const parts = keys.map((k) => `${k} ${kb(totals[fmt][k] / frames.length)} KB/frame (${(totals[fmt][k] / 1048576).toFixed(2)} MB)`);
+    console.log(`${id} ${fmt}: ${parts.join(', ')}`);
+  }
+  console.log(`${id}: shipping ${manifest.sequences[id].formats.join(' + ')}, largest ${ref} frame ${kb(maxD)} KB`);
+  const seqMB = Math.min(totals.webp[ref], totals.avif[ref]) / 1048576;
+  if (maxD / 1024 > config.budget.frameKB || seqMB > config.budget.sequenceMB) {
+    console.warn(`⚠ ${id} is over budget (≤ ${config.budget.frameKB} KB/frame, ≤ ${config.budget.sequenceMB} MB)`);
+  }
+}
+
+// Stills: hero/lineup bottles. Orange reuses the first turn frame (front view).
+mkdirSync(`${root}public/img`, { recursive: true });
+const stills = tossOnly ? manifest.stills : {};
+for (const id of tossOnly ? [] : ['orange', 'mojito', 'grape']) {
+  const src = id === 'orange' ? `${root}assets-src/render/orange/turn_001.png` : `${root}assets-src/render/${id}/still.png`;
+  if (!existsSync(src)) {
+    console.warn(`skip still ${id}: ${src} missing`);
+    continue;
+  }
+  const buf = await cropped(src).resize({ width: Math.min(config.stillWidth, crop.width) }).webp(config.webp).toBuffer();
+  writeFileSync(`${root}public/img/bottle-${id}.webp`, buf);
+  const m = await sharp(buf).metadata();
+  stills[id] = { src: `/img/bottle-${id}.webp`, width: m.width, height: m.height };
+  console.log(`still ${id}: ${kb(buf.length)} KB`);
+}
+manifest.stills = stills;
+
 // The double-resolution front still (render_all.py --still orange --scale 200): same crop, ×2.
 const hdSrc = `${renders}/orange-hd/still.png`;
-if (stills.orange && existsSync(hdSrc)) {
+if (!tossOnly && stills.orange && existsSync(hdSrc)) {
   const k = (await sharp(hdSrc).metadata()).width / 1000; // renders are 1000 px wide at 100%
   const box = Object.fromEntries(Object.entries(crop).map(([key, v]) => [key, Math.round(v * k)]));
   const buf = await sharp(hdSrc).extract(box).webp({ ...config.webp, quality: config.hd.quality }).toBuffer();
@@ -263,8 +265,8 @@ if (stills.orange && existsSync(hdSrc)) {
 }
 
 // Fruit cutouts for the lineup, trimmed to their edges.
-const fruit = {};
-for (const id of ['orange', 'slice', 'grape', 'lime']) {
+const fruit = tossOnly ? manifest.fruit : {};
+for (const id of tossOnly ? [] : ['orange', 'slice', 'grape', 'lime']) {
   const src = `${renders}/fruit/${id}.png`;
   if (!existsSync(src)) continue;
   const trimmed = await sharp(src).trim({ threshold: 1 }).png().toBuffer();
@@ -280,7 +282,7 @@ writeFileSync(`${root}src/sequences.json`, JSON.stringify(manifest, null, 2) + '
 console.log('wrote src/sequences.json');
 
 // Point the hero preload at the real still (it's the LCP image).
-if (stills.orange) {
+if (!tossOnly && stills.orange) {
   const html = `${root}index.html`;
   writeFileSync(html, readFileSync(html, 'utf8').replace(/(<link rel="preload" as="image" href=")[^"]+/, `$1${stills.orange.src}`));
   console.log('index.html preload ->', stills.orange.src);
