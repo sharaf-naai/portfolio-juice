@@ -1,0 +1,177 @@
+/* Scene 1: hero */
+.hero {
+  --u: min(1vw, 1.8vh); /* one "design unit": keeps the composition intact on any 16:9-ish screen */
+  background: var(--pulp);
+  color: var(--ink);
+  height: 100vh;
+  height: 100svh;
+}
+
+.hero__brand {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * 3);
+  width: calc(var(--u) * 34);
+  transform: translateX(-50%);
+  color: var(--ink);
+  z-index: 1;
+}
+.wordmark { width: 100%; height: auto; overflow: visible; }
+
+.hero__stage {
+  position: absolute;
+  left: calc(50% - var(--u) * 40);
+  top: calc(var(--u) * 15);
+  width: calc(var(--u) * 40);
+  aspect-ratio: 1;
+  z-index: 2;
+}
+
+.hero__ring {
+  position: absolute;
+  inset: 8% 0 0 8%;
+  width: 92%;
+  height: 92%;
+}
+
+.hero__bottle {
+  position: absolute;
+  left: 50%;
+  left: 56%;
+  top: 2%;
+  width: 46%;
+  transform: translateX(-50%) rotate(var(--tilt));
+  transform-origin: 50% 60%;
+}
+.hero__bottle img { width: 100%; height: auto; position: relative; }
+.hero__shadow,
+.features__bottle .shadow {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -2%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(58, 26, 18, 0.28), transparent);
+}
+
+.hero__note {
+  position: absolute;
+  left: -4%;
+  top: 4%;
+  transform: rotate(-6deg);
+}
+.hero__note .hand-arrow { margin: 4px 0 0 16px; }
+
+.hero__stats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stat {
+  position: absolute;
+  width: calc(var(--u) * 7.6);
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cream);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(58, 26, 18, 0.08);
+}
+/* sit on the left arc of the ring */
+.stat--0 { left: 16%;  top: 21%; }
+.stat--1 { left: 7.5%; top: 44.5%; }
+.stat--2 { left: 16%;  top: 68%; }
+.stat__value {
+  font-weight: 800;
+  font-size: calc(var(--u) * 2.3);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.stat__value small { font-size: 0.55em; margin-left: 1px; }
+.stat__label {
+  font-size: calc(var(--u) * 0.78);
+  line-height: 1.1;
+  max-width: 7em;
+  margin: 3px auto 0;
+  opacity: 0.75;
+}
+
+.hero__copy {
+  position: absolute;
+  left: calc(50% + var(--u) * 4);
+  top: calc(var(--u) * 15.5);
+  width: calc(var(--u) * 26);
+  z-index: 2;
+}
+.hero__headline {
+  font-size: calc(var(--u) * 6.4);
+  color: var(--ink);
+}
+.hero__headline span { display: block; }
+.hero__headline span:first-child { color: var(--cream); }
+.hero__body {
+  margin-top: calc(var(--u) * 1.6);
+  font-size: max(13px, calc(var(--u) * 1.05));
+  max-width: 24em;
+  opacity: 0.85;
+}
+.hero__cta { margin-top: calc(var(--u) * 1.8); font-size: max(12px, calc(var(--u) * 0.95)); }
+
+.pill--ink { background: var(--ink); color: var(--cream); }
+.pill--ink .arrow { background: var(--cream); color: var(--ink); }
+.pill--cream { background: var(--cream); color: var(--ink); }
+.pill--cream .arrow { background: var(--ink); color: var(--cream); }
+.pill--ghost {
+  background: rgba(251, 239, 230, 0.45);
+  padding: 0.6em 1.1em;
+  font-weight: 600;
+}
+
+.hero__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 2.2);
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 3;
+  font-size: max(12px, calc(var(--u) * 0.95));
+}
+.hero__social { display: flex; gap: 8px; }
+.hero__social a {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--cream);
+  transition: transform 0.25s var(--ease-spring);
+}
+.hero__social a:hover { transform: translateY(-2px); }
+.hero__nav { display: flex; gap: 8px; }
+
+/* Mobile: stack wordmark, bottle, headline */
+@media (max-width: 767px) {
+  .hero { --u: 1vw; height: auto; min-height: 100svh; padding-bottom: 96px; }
+  .hero__brand { position: relative; left: auto; top: auto; transform: none; width: 64vw; margin: 20px auto 0; display: block; }
+  .hero__stage { position: relative; left: auto; top: auto; width: 82vw; margin: 4vw auto 0 10vw; }
+  .stat { width: 18vw; }
+  .stat__value { font-size: 5.4vw; }
+  .stat__label { font-size: 2.3vw; }
+  .hero__note { font-size: 17px; left: -4%; top: -6%; }
+  .hero__copy { position: relative; left: auto; top: auto; width: auto; padding: 0 var(--gutter); margin-top: 6vw; }
+  .hero__headline { font-size: 17vw; }
+  .hero__headline span { display: inline; }
+  .hero__headline span:not(:last-child)::after { content: ' '; }
+  .hero__body { font-size: 15px; }
+  .hero__cta { font-size: 14px; }
+  .hero__nav { display: none; }
+  .hero__bar { bottom: 24px; }
+}

@@ -1,0 +1,169 @@
+# JOUCI — scroll-animated product site
+
+A one-page, scroll-driven showcase for **JOUCI**, a fictional cold-pressed juice brand. It's a portfolio piece: clients will open it on their phones and laptops, so it has to **look stunning, load fast and run at 60 fps**. How it looks and feels matters more than the code.
+
+The motion reference is a screen recording in `reference/` (a different brand's site). Copy its **choreography and feel**. **Never** copy its brand, logo, copy, colours or label art. Everything visible on the page must be JOUCI's.
+
+---
+
+## Stack (do not change without asking)
+
+- **Vite + vanilla TypeScript**: no framework, so the runtime stays tiny
+- **GSAP + ScrollTrigger** for all scroll animation, **Lenis** for smooth scroll
+- **Bottle = pre-rendered image sequence**: photoreal frames rendered in **Blender Cycles**, drawn on a `<canvas>` as you scroll. Do NOT use real-time Three.js for the bottle, because pre-rendered frames look more realistic and run smoothly on any phone.
+- SVG for the curved marquee band and the wavy line
+- Fonts self-hosted through `@fontsource`, subset to Latin
+- Deploys as a static site (Vercel or Netlify)
+
+### Prerequisites (macOS)
+```bash
+brew install node ffmpeg
+brew install --cask blender     # used headless from scripts; no Blender skills needed
+```
+
+### Commands
+```bash
+npm run dev          # local dev server
+npm run build        # production build -> dist/
+npm run preview      # serve the build
+npm run render       # blender -b -P scripts/blender/render_all.py  (renders bottles + fruit)
+npm run frames       # scripts/encode-frames.mjs: PNG -> WebP/AVIF at desktop + mobile sizes
+npm run reference    # ffmpeg: extract reference/*.mov to reference/frames/ at 4 fps
+```
+
+---
+
+## Folder layout
+```
+reference/              screen recording + extracted frames (never shipped)
+scripts/blender/        bpy scripts: bottle model, materials, label, lighting, cameras, render
+scripts/encode-frames.mjs
+assets-src/             label art (SVG), Blender PNG output (gitignored if large)
+public/seq/<flavour>/   encoded frames: d_000.webp… (desktop), m_000.webp… (mobile)
+public/img/             stills: lineup bottles, fruit cutouts, og-image
+src/main.ts             boot: Lenis + GSAP + preload
+src/sequence.ts         canvas image-sequence player
+src/sections/*.ts       one file per scene (loader, hero, band, features, lineup)
+src/content.ts          ALL copy, stats and flavour data (single source of truth)
+src/styles/             tokens.css, base.css, one css file per section
+```
+
+---
+
+## Brand
+
+- **Name:** JOUCI (the wordmark is lowercase: `jouci`). It's a heavy, rounded, chunky custom SVG wordmark. Build it as an SVG path so it can animate in the loader.
+- **Product:** a cold-pressed juice in a 330 ml glass swing-top bottle
+- **Flavours (placeholders, confirm with Sharaf):** Orange (hero), Mango, Mint Lemon
+- **Palette (`tokens.css`):**
+  - `--pulp: #F4A36C`: hero background
+  - `--cream: #FBEFE6`: background for the light sections
+  - `--ink: #3A1A12`: text and the marquee band
+  - `--peel: #E8622C`: accent and the second headline line
+  - `--line: #FFFFFF`: ring and wavy line
+  - Liquid colours: Orange `#F08A24`, Mango `#F6B33D`, Mint Lemon `#C9DD6A`
+- **Type:** display = a condensed heavy sans (e.g. *Anton*) for the uppercase headlines and card titles. Body = *Manrope*. Notes = a handwritten script (e.g. *Caveat*) for the small annotations with hand-drawn arrows.
+- **Copy:** original, short, playful. All of it lives in `src/content.ts`.
+
+---
+
+## Scene-by-scene choreography
+
+Timings are relative. Tune them against `reference/frames/`. Each scene is a pinned ScrollTrigger section with `scrub`.
+
+### 0. Loader (about 1.2 s, not scroll-driven)
+- Pulp background with a small ink dot in the centre. The dot stretches, and the `jouci` wordmark draws/morphs out of it, letter by letter, with a springy ease.
+- The wordmark then scales up and moves to its hero position at the top, while the hero content fades and slides in.
+- The loader may only hide once the hero still and the **first 25% of the sequence frames** have loaded. Timeout at 2.5 s and continue anyway.
+
+### 1. Hero (pulp background)
+- Huge `jouci` wordmark across the top.
+- **Left:** the bottle, tilted about −15°, slightly overlapping a large thin white ring that is open on the right like a "C". There's a gentle idle float (y ±6px, rotation ±1°).
+- **Along the ring:** three cream circular stat bubbles, staggered in, e.g. `100% fruit`, `0g added sugar`, `4 oranges per bottle`. Above them, a handwritten note with a curly arrow: "Real fruit. Real good."
+- **Right:** a three-line uppercase condensed headline (e.g. `SQUEEZED / NOT / STIRRED`), one short body line, and a small pill CTA "Order now" with an arrow.
+- **Bottom bar:** three round social icons on the left, nav pills in the middle (Ingredients · Benefits · Reviews), and an "Shop all" pill with an arrow on the right.
+
+### 2. Curved marquee band (the transition)
+- Two thick ink-coloured curved bands (SVG `textPath`) carrying the repeating text `It's Jouci · It's Jouci ·`. One arcs up from the bottom and the other sweeps down from the top, and they cross.
+- As you scroll, the text moves along the path, the hero slides up and away, and the background turns from `--pulp` to `--cream` behind the bands.
+- The handwritten note "why people love it" fades in.
+
+### 3. Features (cream background, pinned, the longest scene)
+- The bottle **flies in from the bottom right**, tilted about 35° with motion blur feel (scale up and a slight blur that clears). It settles near the centre, upright.
+- While pinned, scrolling **turns the bottle about 180–360° around its vertical axis** using the image sequence, plus slight position drift left and right.
+- **Four feature cards**, one at a time, alternating sides and overlapping the bottle a little. Each is a rounded `--pulp` card with a small line-drawn smiley icon, a condensed uppercase title and two lines of body text. Each slides and rotates in (about 4°) and leaves upward.
+  1. MORE FRUIT
+  2. MORE VITAMIN C
+  3. COLD PRESSED
+  4. LESS SUGAR
+- A **thick white wavy line** (SVG path) draws itself across the screen behind the bottle (`stroke-dashoffset` tied to scroll), weaving through the scene.
+- A handwritten note "made for orange lovers" sits near the bottle.
+
+### 4. Headline rise
+- The bottle stays centred and settles. The headline `Squeezed, just the / way you like it.` (heavy, tight leading) **rises from below the bottle and passes behind/above it** to the top.
+
+### 5. Flavour lineup
+- The hero bottle scales down and drops into the middle of a lineup. Mango (left) and Mint Lemon (right) rise in from below to flank it, both slightly smaller.
+- A second headline line in `--peel` fades in: `What's your flavour?`
+- Handwritten labels with arrows point to the side bottles: "Mango Sun", "Mint Lemon".
+- **Floating fruit cutouts** (orange, orange slice, mango, lemon with a mint leaf) drift in from the edges with parallax depth and slow idle rotation.
+- On hover (desktop) a bottle lifts about 8px. On tap it highlights.
+- The page ends here (with a minimal footer only if Sharaf asks for one).
+
+### Global
+- On mobile (<768px) every scene keeps its idea: stack the hero (wordmark, bottle, headline), make the cards full width under the bottle and drop the alternating sides, and use fewer fruits.
+- `prefers-reduced-motion`: no scrub, no flying. The scenes cross-fade and show a single bottle frame.
+
+---
+
+## Realistic bottle pipeline (Blender, fully scripted)
+
+Everything is generated by `scripts/blender/*.py` and run headless. Sharaf should never need to open Blender.
+
+1. **Model** (`bottle.py`): a 330 ml swing-top bottle. Build the profile curve, then use a screw/lathe modifier. Give it real glass thickness (solidify about 3 mm), a ceramic stopper, a rubber gasket and a **wire bail clasp** (curves with a bevel). Add subdivision and smooth shading.
+2. **Liquid:** a separate inner mesh slightly smaller than the glass, filled to about 90% with a meniscus. Juice is **cloudy**: Principled BSDF with transmission plus volume scatter/absorption tinted to the flavour colour. It must not look like flat paint.
+3. **Glass:** Principled BSDF, transmission 1, IOR 1.5, roughness 0.02–0.05, with a faint tint.
+4. **Label:** `assets-src/label-<flavour>.svg` is exported to PNG and wrapped as a cylindrical UV paper label (slightly rough, with a subtle paper bump). Use the `jouci` wordmark, flavour name, "COLD PRESSED", "330 ml" and a small fruit illustration.
+5. **Condensation (optional, hero only):** subtle droplets via a particle system or a normal map. Keep it tasteful.
+6. **Lighting:** a studio HDRI (bundle a CC0 one from Poly Haven inside `assets-src/`), plus a large soft key light and a rim light for glass edge highlights. Use a **transparent film**: alpha background, no shadow baked in (the contact shadow is a CSS blurred ellipse, because the bottle moves).
+7. **Render:** Cycles with the Metal GPU, about 128 samples plus the OpenImageDenoise denoiser, Filmic/AgX view transform.
+   - Hero turn: **96 frames, 360°**, 1000×1800 PNG with alpha
+   - Lineup stills: one front frame per flavour (reuse the hero frame for Orange)
+8. **Fruit:** model procedurally (orange with a dimpled peel via noise displacement and subsurface; a half slice with segments; mango; lemon; mint leaf). If they don't look photoreal after two iterations, **stop and ask Sharaf for cutout photos** instead.
+9. **Verify:** after every render change, make a contact sheet (ffmpeg tile) and look at it before encoding.
+
+### Encoding (`encode-frames.mjs`, using `sharp`)
+- Desktop: 800 px wide WebP with alpha, quality about 78. Mobile: 480 px wide. Also AVIF for both if it comes out smaller.
+- Target: **≤ 45 KB per desktop frame** and **≤ 4.5 MB per full sequence**.
+- Also emit a single tiny blurred placeholder frame (base64) for instant first paint.
+
+---
+
+## Performance rules (hard limits)
+
+- Lighthouse mobile: **Performance ≥ 90**, CLS < 0.05, LCP < 2.0 s on simulated 4G
+- JS shipped ≤ 90 KB gzip (GSAP + ScrollTrigger + Lenis + app)
+- **Progressive sequence loading:** first frame eager; then every 8th frame, then every 4th, then all. The player always draws the nearest frame it has loaded. Use `createImageBitmap` and an `IntersectionObserver` so nothing loads before it's needed.
+- The canvas is sized to `devicePixelRatio` (capped at 2), redraws only when the frame index changes, and only inside `requestAnimationFrame`.
+- Animate only `transform` and `opacity`. No layout thrash and no `filter: blur` on large elements while scrolling.
+- Preload the display font and hero still. Use `font-display: swap`.
+- Images get `width` and `height`, and are lazy unless they're above the fold.
+- Kill every ScrollTrigger and refresh on resize (debounced). Test at 375, 768, 1280 and 1920 widths.
+
+---
+
+## How to work in this repo
+
+- **Build in phases and show results after each one** (give the `npm run dev` URL plus a screenshot):
+  1. Scaffold, tokens, fonts, `content.ts`, static layout of all scenes (placeholder bottle PNG)
+  2. Lenis + ScrollTrigger choreography with the placeholder
+  3. Blender bottle: model → materials → label → render a test still → **Sharaf approves** → full sequence
+  4. Sequence player + progressive loading
+  5. Fruit, lineup, loader
+  6. Mobile + reduced motion
+  7. Performance pass (Lighthouse), then deploy
+- **Compare against the reference** with `npm run reference`, then view the matching frames next to Playwright screenshots of the build. Match the timing, easing and composition.
+- **Stick exactly to this spec.** Don't add sections, pages, features or copy that Sharaf didn't ask for. If something seems missing, ask instead of adding it.
+- Keep all copy in `content.ts`, all colours in `tokens.css` and all timings in one config object per section.
+- Commit after each phase with a clear message.
+- Ask before adding any dependency that isn't listed above.

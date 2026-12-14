@@ -1,0 +1,23 @@
+:root {
+  /* Palette */
+  --pulp: #F4A36C;
+  --cream: #FBEFE6;
+  --ink: #3A1A12;
+  --peel: #E8622C;
+  --line: #FFFFFF;
+
+  /* Liquids */
+  --liquid-orange: #F08A24;
+  --liquid-mango: #F6B33D;
+  --liquid-mint-lemon: #C9DD6A;
+
+  /* Type */
+  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-note: 'Caveat', 'Bradley Hand', cursive;
+
+  /* Scale */
+  --gutter: clamp(16px, 3vw, 48px);
+  --radius-card: clamp(14px, 1.4vw, 22px);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

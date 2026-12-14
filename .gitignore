@@ -1,0 +1,6 @@
+node_modules
+dist
+reference/frames
+assets-src/render
+.DS_Store
+reference/*.mov

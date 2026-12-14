@@ -1,0 +1,44 @@
+// Inline SVG art: wordmark, hand-drawn arrows, card smiley, social glyphs.
+
+/**
+ * The `jouci` wordmark. Built from thick round-capped strokes so each letter
+ * can be drawn on (stroke-dashoffset) in the loader. Each letter is its own <g>.
+ */
+export function wordmark(className = 'wordmark'): string {
+  const s = 'fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"';
+  return `<svg class="${className}" viewBox="-30 -12 570 262" role="img" aria-label="jouci">
+  <g class="wm-l" data-l="j"><circle class="wm-dot" cx="40" cy="14" r="25" fill="currentColor"/><path ${s} d="M40 70 V178 Q40 218 0 218"/></g>
+  <g class="wm-l" data-l="o"><circle ${s} cx="136" cy="114" r="46"/></g>
+  <g class="wm-l" data-l="u"><path ${s} d="M240 70 V118 a42 42 0 0 0 84 0 V70 M324 70 V158"/></g>
+  <g class="wm-l" data-l="c"><path ${s} d="M454 80 A46 46 0 1 0 454 148"/></g>
+  <g class="wm-l" data-l="i"><circle class="wm-dot" cx="512" cy="14" r="25" fill="currentColor"/><path ${s} d="M512 70 V158"/></g>
+</svg>`;
+}
+
+/** Curly hand-drawn arrow, pointing down-right. */
+export const arrowCurly = `<svg class="hand-arrow" viewBox="0 0 60 60" width="44" height="44" aria-hidden="true">
+  <path d="M8 4 C 2 22, 18 30, 22 22 C 26 14, 12 14, 14 28 C 16 42, 30 50, 50 50" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M41 43 L51 50 L41 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+/** Simple hand-drawn arrow curving down. */
+export const arrowSwoop = `<svg class="hand-arrow" viewBox="0 0 60 60" width="40" height="40" aria-hidden="true">
+  <path d="M10 6 C 6 26, 18 44, 44 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M35 41 L45 48 L36 55" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+export const smiley = `<svg class="smiley" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+  <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  <path d="M18 19 v3 M30 19 v3" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M15 28 q9 9 18 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>`;
+
+export const arrowRight = `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+  <path d="M3 8 H13 M9 4 L13 8 L9 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+export const social: Record<string, string> = {
+  instagram: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/></svg>`,
+  tiktok: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4 v10.5 a3.5 3.5 0 1 1 -3.5 -3.5 M14 4 c0.5 2.6 2.4 4.2 5 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  youtube: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 9.5 L15 12 L10.5 14.5 Z" fill="currentColor"/></svg>`,
+};
