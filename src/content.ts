@@ -95,12 +95,11 @@ export const content = {
   },
 
   lineup: {
-    // Ingredients lineup (5c). The headline comes back in the split (5d), the sub in the finale (5g).
+    // Ingredients lineup (5c). The headline plays in the zoom before it (5d).
     title: 'Nothing to hide.',
     hint: 'pick a bottle,\npeek inside',
     card: { kcal: 'kcal', vitC: 'vitamin C', per: 'per bottle' },
     headline: ['Squeezed, just the', 'way you like it.'],
-    sub: 'What’s your flavour?',
     order: ['mojito', 'orange', 'grape'] as FlavourId[],
   },
   /** Benefits (5e): what the juice does for you, as opposed to what's in it. */
@@ -131,6 +130,13 @@ export const content = {
       { quote: 'Cold, cloudy, a little tangy. Exactly what orange juice used to taste like.', name: 'Imane', city: 'Tangier', flavour: 'orange', stars: 5 },
       { quote: 'The swing-top alone is worth it. I keep refilling the bottle with water.', name: 'Karim', city: 'Agadir', flavour: 'mojito', stars: 4 },
     ] as { quote: string; name: string; city: string; flavour: FlavourId; stars: number }[],
+  },
+
+  /** Finale (5g): the three bottles reunite. The page ends here. */
+  finale: {
+    title: 'What’s your flavour?',
+    note: 'can’t pick?\ntry the mixed pack',
+    cta: 'Shop jouci',
   },
 
   /** Shop panel (Shop all / Order now). A demo: nothing is sold. Prices in Moroccan dirhams. */

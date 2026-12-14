@@ -1,0 +1,69 @@
+/* Finale (5g): pulp bookend. The three bottles reunite; the page ends here. */
+.finale {
+  --u: min(1vw, 1.8vh);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(64px, 11vh, 130px) var(--gutter) clamp(48px, 8vh, 96px);
+  background: var(--pulp);
+  overflow: clip;
+  text-align: center;
+}
+.finale__title {
+  position: relative;
+  z-index: 1;
+  font-weight: 800;
+  font-size: clamp(40px, 6.4vw, 120px);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.finale__note {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% + var(--u) * 24);
+  top: calc(clamp(64px, 11vh, 130px) + clamp(40px, 6.4vw, 120px) * 1.1);
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  transform: rotate(-6deg);
+}
+.finale__note .hand-arrow { order: -1; transform: scaleX(-1) rotate(10deg); }
+
+.finale__bottles {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--u) * 1.2);
+  margin: auto 0 clamp(20px, 4vh, 40px);
+  padding-top: clamp(24px, 5vh, 48px);
+}
+.finale__bottle { width: calc(var(--u) * 12); }
+.finale__bottle.is-side { width: calc(var(--u) * 12 * 0.82); }
+.finale__bottle img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / var(--bottle-h);
+  transition: transform 0.35s var(--ease-spring);
+}
+@media (hover: hover) { .finale__bottle img:hover { transform: translateY(-8px); } }
+.finale__cta { position: relative; z-index: 1; font-size: clamp(15px, 1.1vw, 18px); }
+
+.finale__fruit { position: absolute; inset: 0; pointer-events: none; }
+.finale__fruit img { position: absolute; height: auto; translate: -50% -50%; }
+
+@media (max-width: 767px) {
+  .finale__bottle { width: 24vw; }
+  .finale__bottle.is-side { width: calc(24vw * 0.82); }
+  .finale__note { position: static; margin-top: 14px; transform: rotate(-4deg); }
+  .finale__note .hand-arrow { display: none; }
+  .finale__fruit img { width: 14vw !important; }
+  .finale__fruit-orange, .finale__fruit-grape { display: none; } /* fewer fruits on phones */
+}

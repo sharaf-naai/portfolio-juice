@@ -122,7 +122,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 ### Planned (approved by Sharaf, sub-phases 5c–5g)
 - 5c Ingredients lineup: all three bottles; hover/tap spins a bottle and pops an ingredient card.
 - 5d (replaced): the zoom with the headline, before the lineup (see scene 4).
-- 5e Benefits (done): "What it does for you." four cream tiles on pulp (Morning kick, Immunity, Hydration, Gut-friendly) that rise in tilted and straighten on scroll. 5f Reviews (done): "Overheard at the jouci bar.", a draggable row of six fictional review cards tinted by flavour, arrow buttons, and a line saying the reviews are made up. 5g Finale: the bottles reunite for "What's your flavour?" with a Shop button.
+- 5e Benefits (done): "What it does for you." four cream tiles on pulp (Morning kick, Immunity, Hydration, Gut-friendly) that rise in tilted and straighten on scroll. 5f Reviews (done): "Overheard at the jouci bar.", a draggable row of six fictional review cards tinted by flavour, arrow buttons, and a line saying the reviews are made up. 5g Finale (done): pulp bookend; the three bottles slide back together under "What’s your flavour?" (note: "can’t pick? try the mixed pack"), fruit floats in, a "Shop jouci" button opens the shop panel. The page ends here.
 - Hero nav pills lead to Ingredients, Benefits and Reviews.
 
 ### Global
