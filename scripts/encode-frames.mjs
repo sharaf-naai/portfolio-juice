@@ -5,7 +5,6 @@
 //                                                (+ .avif for both when AVIF is smaller overall)
 //   assets-src/render/<flavour>/still.png      →  public/img/bottle-<flavour>.webp (lineup / hero stills)
 //                                                public/img/bottle-orange-solid.webp (front view, glass filled with cream)
-//                                                public/img/bottle-orange-blur.webp (fake motion blur for the toss)
 //
 // Every image is cropped to the same box: the union of the bottle's silhouette over all renders,
 // padded, and centred on the turn axis, so nothing is cut off and the bottle never shifts sideways.
@@ -23,7 +22,6 @@ const config = {
   sequences: ['orange'],
   sizes: { d: 500, m: 300 }, // capped at the crop width: never upscaled
   crop: { alpha: 8, pad: 24 }, // source px around the silhouette
-  blur: { width: 160, sigma: 3, quality: 60 },
   solid: { edge: 64 }, // alpha above which a pixel counts as the silhouette's edge
   webp: { quality: 70, alphaQuality: 70, effort: 6, smartSubsample: true },
   avif: { quality: 55, effort: 6 },
@@ -152,8 +150,7 @@ for (const id of ['orange', 'mojito', 'grape']) {
 manifest.stills = stills;
 
 // For the toss (features.ts): the bottle stays solid in mid-air instead of showing what it flies
-// over, so its glass is filled with cream. The blur is every turn frame averaged (the label smears
-// round the bottle as it spins) and then blurred (the flip).
+// over, so its glass is filled with cream.
 if (stills.orange) {
   const cream = /--cream:\s*(#[0-9a-f]{6})/i.exec(readFileSync(`${root}src/styles/tokens.css`, 'utf8'))[1];
   // Fill the glass with cream. The bottle is a lathe, so each pixel row of its silhouette is one
@@ -182,32 +179,6 @@ if (stills.orange) {
   stills.orange.solid = '/img/bottle-orange-solid.webp';
   console.log(`solid still: ${kb(solid.length)} KB`);
 
-  const b = config.blur;
-  const turnFrames = readdirSync(`${renders}/orange`).filter((f) => /^turn_\d+\.png$/.test(f));
-  let sum, info;
-  for (const f of turnFrames) {
-    const r = await cropped(`${renders}/orange/${f}`).resize({ width: b.width }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    info = r.info;
-    sum ??= new Float64Array(r.data.length);
-    for (let i = 0; i < r.data.length; i += 4) {
-      const a = r.data[i + 3] / 255; // premultiplied, so empty pixels don't darken the average
-      sum[i] += r.data[i] * a;
-      sum[i + 1] += r.data[i + 1] * a;
-      sum[i + 2] += r.data[i + 2] * a;
-      sum[i + 3] += a;
-    }
-  }
-  const avg = Buffer.alloc(sum.length);
-  for (let i = 0; i < sum.length; i += 4) {
-    const a = sum[i + 3];
-    for (let c = 0; c < 3; c++) avg[i + c] = a ? Math.round(sum[i + c] / a) : 0;
-    avg[i + 3] = Math.round((a / turnFrames.length) * 255);
-  }
-  const spun = await (await solidify(sharp(avg, { raw: info }))).png().toBuffer();
-  const blur = await sharp(spun).blur(b.sigma).webp({ quality: b.quality, alphaQuality: b.quality }).toBuffer();
-  writeFileSync(`${root}public/img/bottle-orange-blur.webp`, blur);
-  stills.orange.blur = '/img/bottle-orange-blur.webp';
-  console.log(`blur still: ${kb(blur.length)} KB`);
 }
 
 writeFileSync(`${root}src/sequences.json`, JSON.stringify(manifest, null, 2) + '\n');

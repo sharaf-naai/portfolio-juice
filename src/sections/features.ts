@@ -41,8 +41,6 @@ export const featuresConfig = {
       perspective: 1100, // px
       spin: 1, // turns around its own axis (image sequence) while in the air
     },
-    // Fake motion blur: a pre-blurred still fades in over the bottle at full speed.
-    blur: { peak: 0.85, sharp: 0.45 }, // blurred layer / sharp canvas opacity at mid-flip
     solidFade: 0.3, // the cream-filled backing (glass looks solid in the air) fades in/out this fast
     floatFade: 0.5, // the hero's idle float fades out over this long once the flight starts
     drift: 6, // design units (--u) toward the side opposite the card
@@ -83,7 +81,6 @@ export function renderFeatures(): string {
             ? `<canvas class="features__canvas" width="${bottleImage.width}" height="${bottleImage.height}" role="img" aria-label="A bottle of Jouci ${flavours.orange.name} turning"></canvas>`
             : `<img class="features__canvas" src="${flavours.orange.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />`
         }
-        ${bottleImage.blur ? `<img class="bottle__blur" src="${bottleImage.blur}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" decoding="async" />` : ''}
       </div>
     </div>
   </div>
@@ -152,14 +149,10 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
       f.at,
     )
     .to(bottle, { rotation: f.flip, rotationX: 0, rotationY: 0, duration: f.in, ease: 'power2.out' }, mid)
-    // Motion blur and shadow: blurred at full speed, the contact shadow only while grounded.
-    .fromTo('.bottle__blur', { autoAlpha: 0 }, { autoAlpha: b.blur.peak, duration: f.out, ease: 'power2.in', immediateRender: true }, f.at)
-    .to('.bottle__blur', { autoAlpha: 0, duration: f.in * 0.7, ease: 'power2.out' }, mid)
-    .fromTo('.features__canvas', { autoAlpha: 1 }, { autoAlpha: b.blur.sharp, duration: f.out, ease: 'power2.in', immediateRender: true }, f.at)
-    .to('.features__canvas', { autoAlpha: 1, duration: f.in * 0.7, ease: 'power2.out' }, mid)
     // In the air the glass looks solid (a cream-filled copy behind the canvas), not see-through.
     .fromTo('.bottle__solid', { autoAlpha: 0 }, { autoAlpha: 1, duration: b.solidFade, immediateRender: true }, f.at)
     .to('.bottle__solid', { autoAlpha: 0, duration: b.solidFade }, settled - b.solidFade)
+    // The contact shadow shows only while the bottle is grounded.
     .fromTo('.features__bottle .shadow', { autoAlpha: 1 }, { autoAlpha: 0, duration: f.out * 0.3, immediateRender: true }, f.at)
     .to('.features__bottle .shadow', { autoAlpha: 1, duration: f.in * 0.4 }, settled - f.in * 0.4);
 
