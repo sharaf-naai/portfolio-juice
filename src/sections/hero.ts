@@ -106,7 +106,7 @@ export function renderHero(): string {
   <div class="hero__copy">
     <h2 class="display hero__headline">${h.headline.map((l) => `<span>${l}</span>`).join('')}</h2>
     <p class="hero__body">${h.body}</p>
-    <a class="pill pill--ink hero__cta" href="#lineup"><span class="arrow">${arrowRight}</span>${h.cta}</a>
+    <a class="pill pill--ink hero__cta" href="#shop" data-shop="orange"><span class="arrow">${arrowRight}</span>${h.cta}</a>
   </div>
 
   <nav class="hero__bar" aria-label="Main">
@@ -116,7 +116,7 @@ export function renderHero(): string {
     <ul class="hero__nav">
       ${h.nav.map((n) => `<li><a class="pill pill--ghost" href="${n.href}">${n.label}</a></li>`).join('')}
     </ul>
-    <a class="pill pill--cream hero__shop" href="#lineup"><span class="arrow">${arrowRight}</span>${h.shop}</a>
+    <a class="pill pill--cream hero__shop" href="#shop" data-shop=""><span class="arrow">${arrowRight}</span>${h.shop}<span class="basket-count" hidden>0</span></a>
   </nav>
 </section>`;
 }

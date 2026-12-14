@@ -42,3 +42,12 @@ export const social: Record<string, string> = {
   tiktok: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4 v10.5 a3.5 3.5 0 1 1 -3.5 -3.5 M14 4 c0.5 2.6 2.4 4.2 5 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
   youtube: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 9.5 L15 12 L10.5 14.5 Z" fill="currentColor"/></svg>`,
 };
+
+/** Small UI glyphs for the shop panel. */
+export const icons = {
+  arrowRight,
+  close: `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  plus: `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 3 V13 M3 8 H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  search: `<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13 L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  pin: `<svg viewBox="0 0 20 24" width="16" height="20" aria-hidden="true"><path d="M10 23 C 5 16, 2 12, 2 8.5 A8 8 0 1 1 18 8.5 C 18 12, 15 16, 10 23 Z" fill="currentColor"/><circle cx="10" cy="8.5" r="3" fill="var(--cream)"/></svg>`,
+};

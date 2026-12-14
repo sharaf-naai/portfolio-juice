@@ -86,4 +86,39 @@ export const content = {
     sub: 'What’s your flavour?',
     order: ['mojito', 'orange', 'grape'] as FlavourId[],
   },
+  /** Shop panel (Shop all / Order now). A demo: nothing is sold. Prices in Moroccan dirhams. */
+  shop: {
+    title: 'Shop',
+    tabs: { shop: 'Shop', stores: 'Find a store' },
+    close: 'Close',
+    currency: 'MAD',
+    packs: [
+      { size: 6, price: 120 },
+      { size: 12, price: 225 },
+      { size: 24, price: 420 },
+    ],
+    packLabel: (n: number) => `${n}-pack`,
+    products: [
+      { id: 'orange', name: 'Orange', line: 'The original. Four oranges, nothing else.' },
+      { id: 'mojito', name: 'Mojito', line: 'Lime, mint and apple. All the mojito, none of the rum.' },
+      { id: 'grape', name: 'Grape', line: 'Dark grapes and a squeeze of lemon.' },
+      { id: 'mixed', name: 'Mixed pack', line: 'Can’t choose? A bit of all three.' },
+    ],
+    add: 'Add',
+    basket: { title: 'Your basket', empty: 'Nothing here yet. Pick a flavour.', total: 'Total', remove: 'Remove' },
+    checkout: 'Checkout',
+    demo: 'This is a demo: jouci isn’t real (yet). Thanks for shopping anyway!',
+    stores: {
+      city: 'Marrakech',
+      intro: 'Grab a cold one at a jouci spot in Marrakech.',
+      search: 'Search a neighbourhood',
+      none: 'No jouci spot there yet. Try Guéliz or the Médina.',
+      list: [
+        { id: 'gueliz', name: 'jouci bar', area: 'Guéliz', where: 'Off Avenue Mohammed V', hours: 'Daily 8:00–21:00', x: 118, y: 92 },
+        { id: 'medina', name: 'jouci kiosk', area: 'Médina', where: 'A few steps from Jemaa el-Fna', hours: 'Daily 9:00–23:00', x: 262, y: 176 },
+        { id: 'hivernage', name: 'jouci bar', area: 'Hivernage', where: 'Avenue Echouhada', hours: 'Daily 8:00–20:00', x: 170, y: 214 },
+        { id: 'palmeraie', name: 'jouci corner', area: 'Palmeraie', where: 'By the palm grove road', hours: 'Thu–Sun 10:00–19:00', x: 330, y: 58 },
+      ],
+    },
+  },
 } as const;

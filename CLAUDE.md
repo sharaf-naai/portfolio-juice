@@ -110,6 +110,18 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 - On hover (desktop) a bottle lifts about 8px. On tap it highlights.
 - The page ends here (with a minimal footer only if Sharaf asks for one).
 
+### Shop panel (added by Sharaf, sub-phase 5b)
+- "Shop all" and "Order now" (Orange preselected) slide in a panel from the right. Tabs:
+  - **Shop:** Orange, Mojito, Grape, Mixed pack; 6/12/24-packs, prices in MAD; a basket with a counter on the "Shop all" pill. Checkout shows a demo note (nothing is sold).
+  - **Find a store:** fictional jouci spots in Marrakech (Guéliz, Médina, Hivernage, Palmeraie), a search box and an illustrated, not-to-scale map.
+- Social icons stay as they are until Sharaf says otherwise.
+
+### Planned (approved by Sharaf, sub-phases 5c–5g)
+- 5c Ingredients lineup: all three bottles; hover/tap spins a bottle and pops an ingredient card.
+- 5d The split: Mojito and Grape slide away, Orange stays under "Squeezed, just the way you like it."
+- 5e Benefits section. 5f Reviews section. 5g Finale: the bottles reunite for "What's your flavour?" with a Shop button.
+- Hero nav pills lead to Ingredients, Benefits and Reviews.
+
 ### Global
 - On mobile (<768px) every scene keeps its idea: stack the hero (wordmark, bottle, headline), make the cards full width under the bottle and drop the alternating sides, and use fewer fruits.
 - `prefers-reduced-motion`: no scrub, no flying. The scenes cross-fade and show a single bottle frame.

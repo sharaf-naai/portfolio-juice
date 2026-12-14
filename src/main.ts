@@ -11,6 +11,7 @@ import './styles/band.css';
 import './styles/features.css';
 import './styles/lineup.css';
 import './styles/loader.css';
+import './styles/shop.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -22,6 +23,7 @@ import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sect
 import { bottleImage } from './content';
 import { renderLineup, lineupIdle, bindLineup } from './sections/lineup';
 import { renderLoader, playLoader, loaderConfig } from './sections/loader';
+import { renderShop, bindShop } from './sections/shop';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,7 +42,7 @@ document.documentElement.style.setProperty('--bottle-h', String(bottleImage.heig
 
 // Every scene is stacked in one pinned layer and choreographed on one timeline.
 const app = document.getElementById('app')!;
-app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderLineup()}</div>${renderLoader()}`;
+app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderLineup()}</div>${renderShop()}${renderLoader()}`;
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
 const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false });
@@ -105,6 +107,7 @@ function toggle(a: gsap.core.Animation, on: boolean) {
 const player = mountBottle();
 build();
 bindLineup();
+bindShop({ onOpen: () => lenis.stop(), onClose: () => lenis.start() });
 const intro = heroIntro(); // sets the hero's start state now, plays as the loader hands over
 
 // The loader waits for the hero still and, where the bottle turns on scroll, its first frames.
