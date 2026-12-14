@@ -17,7 +17,7 @@ import Lenis from 'lenis';
 
 import { renderHero, heroIntro, heroIdle } from './sections/hero';
 import { renderBand, addIntro, bandConfig } from './sections/band';
-import { renderFeatures, addFeatures } from './sections/features';
+import { renderFeatures, addFeatures, mountBottle } from './sections/features';
 import { renderLineup, lineupIdle } from './sections/lineup';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -86,6 +86,7 @@ function toggle(a: gsap.core.Animation, on: boolean) {
   if (on === a.paused()) a.paused(!on);
 }
 
+mountBottle();
 build();
 heroIntro().play();
 document.fonts.ready.then(() => ScrollTrigger.refresh());

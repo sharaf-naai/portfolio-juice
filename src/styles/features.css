@@ -24,7 +24,7 @@
   will-change: transform;
 }
 .features__drift { position: relative; }
-.features__bottle img { width: 100%; height: auto; position: relative; }
+.features__canvas { display: block; width: 100%; height: auto; aspect-ratio: 5 / 9; position: relative; }
 .features__note {
   position: absolute;
   left: calc(50% + var(--u) * 14);

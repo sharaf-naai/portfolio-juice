@@ -1,4 +1,9 @@
 // Single source of truth for all copy, stats and flavour data.
+import sequences from './sequences.json';
+
+/** Encoded Blender still if `npm run frames` has produced one, else the placeholder art. */
+const still = (id: string, placeholder: string): string =>
+  (sequences.stills as Record<string, { src: string }>)[id]?.src ?? placeholder;
 
 export type FlavourId = 'orange' | 'mojito' | 'grape';
 
@@ -7,7 +12,7 @@ export interface Flavour {
   name: string;
   /** Handwritten label in the lineup (side bottles only). */
   label?: string;
-  /** Lineup still (placeholder until the Blender renders exist). */
+  /** Front still (Blender render, encoded by scripts/encode-frames.mjs). */
   still: string;
 }
 
@@ -15,20 +20,19 @@ export const flavours: Record<FlavourId, Flavour> = {
   orange: {
     id: 'orange',
     name: 'Orange',
-    still: '/img/placeholder/bottle-orange.png',
+    still: still('orange', '/img/placeholder/bottle-orange.png'),
   },
-  // Side-bottle placeholders are the old flavours' art until the Blender lineup stills replace them.
   mojito: {
     id: 'mojito',
     name: 'Mojito',
     label: 'Mojito',
-    still: '/img/placeholder/bottle-mint-lemon.png',
+    still: still('mojito', '/img/placeholder/bottle-mint-lemon.png'),
   },
   grape: {
     id: 'grape',
     name: 'Grape',
     label: 'Grape',
-    still: '/img/placeholder/bottle-mango.png',
+    still: still('grape', '/img/placeholder/bottle-mango.png'),
   },
 };
 

@@ -2,6 +2,8 @@ import gsap from 'gsap';
 import { content, flavours } from '../content';
 import { smiley } from '../icons';
 import { addLineup, lineupConfig } from './lineup';
+import { SequencePlayer, type SequenceInfo } from '../sequence';
+import sequences from '../sequences.json';
 
 /**
  * Scene 3: pinned bottle turn with four feature cards and the wavy line.
@@ -30,8 +32,19 @@ export const featuresConfig = {
   note: { in: 2, out: 9.2, duration: 0.6 },
 };
 
-/** Drives the bottle's 360° turn. Phase 4's sequence player reads `progress` (0..1). */
+/** Drives the bottle's 360° turn (0..1), which the sequence player draws. */
 export const bottleTurn = { progress: 0 };
+let player: SequencePlayer | undefined;
+/** The encoded turn, if `npm run frames` has produced it. Until then the bottle is a still image. */
+const turn = (sequences.sequences as Record<string, SequenceInfo>).orange;
+
+/** Starts the bottle's image-sequence player. Call once; it outlives choreography rebuilds. */
+export function mountBottle(): SequencePlayer | undefined {
+  const canvas = document.querySelector<HTMLCanvasElement>('.features__canvas');
+  if (!turn || !canvas) return undefined;
+  player = new SequencePlayer(canvas, turn, document.getElementById('features')!);
+  return player;
+}
 
 export function renderFeatures(): string {
   const f = content.features;
@@ -44,7 +57,11 @@ export function renderFeatures(): string {
   <div class="features__bottle">
     <div class="features__drift">
       <div class="shadow"></div>
-      <img src="${flavours.orange.still}" width="500" height="900" alt="" loading="lazy" />
+      ${
+        turn
+          ? `<canvas class="features__canvas" width="500" height="900" role="img" aria-label="A bottle of Jouci ${flavours.orange.name} turning"></canvas>`
+          : `<img class="features__canvas" src="${flavours.orange.still}" width="500" height="900" alt="" loading="lazy" />`
+      }
     </div>
   </div>
 
@@ -108,7 +125,7 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   const cardsEnd = at + k.first + (cards.length - 1) * k.gap + k.inDuration + k.hold + k.outDuration;
 
   // The 360° turn runs from the moment the bottle settles until the last card leaves.
-  tl.fromTo(bottleTurn, { progress: 0 }, { progress: 1, duration: cardsEnd - (at + b.at + b.duration) }, at + b.at + b.duration);
+  tl.fromTo(bottleTurn, { progress: 0 }, { progress: 1, duration: cardsEnd - (at + b.at + b.duration), onUpdate: () => player?.setProgress(bottleTurn.progress) }, at + b.at + b.duration);
 
   tl.fromTo('.features__note', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: c.note.duration }, at + c.note.in)
     .to('.features__note', { autoAlpha: 0, duration: c.note.duration }, at + c.note.out)
