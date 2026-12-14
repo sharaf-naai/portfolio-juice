@@ -190,5 +190,7 @@ export function addLineup(tl: gsap.core.Timeline, at: number): void {
   // Hand over from the travelling bottle to the real (hoverable) lineup bottle.
   const end = at + c.bottle.at + c.bottle.duration;
   tl.set('.lineup__item--orange', { autoAlpha: 1 }, end).set('.features__bottle', { autoAlpha: 0 }, end);
-  tl.to({}, { duration: c.hold }, Math.max(end, at + c.labels.at + c.labels.duration));
+  // Everything has landed: the "Ingredients" pill scrolls here, past the zoom before it.
+  const settled = Math.max(end, at + c.labels.at + c.labels.duration, at + c.fruit.at + c.fruit.duration);
+  tl.addLabel('lineupSettled', settled).to({}, { duration: c.hold }, settled);
 }

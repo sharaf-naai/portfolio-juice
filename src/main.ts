@@ -148,7 +148,7 @@ window.addEventListener('resize', () => {
 });
 
 // --- In-page links. Targets inside a pinned stage map to timeline labels, not element offsets.
-const anchorLabels: Record<string, string> = { features: 'features', lineup: 'lineup' };
+const anchorLabels: Record<string, string> = { features: 'features', lineup: 'lineupSettled' };
 document.addEventListener('click', (e) => {
   const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
   if (!a) return;
