@@ -1,13 +1,13 @@
 // Single source of truth for all copy, stats and flavour data.
 import sequences from './sequences.json';
 
-type Still = { src: string; width: number; height: number; solid?: string };
+type Still = { src: string; width: number; height: number; solid?: string; hd?: string };
 const stills = sequences.stills as Record<string, Still>;
 /** Encoded Blender still (scripts/encode-frames.mjs). */
 const still = (id: string): string => stills[id].src;
 
 /** Every bottle image shares one crop, so one size: use it for width/height and aspect ratios. */
-export const bottleImage = { width: stills.orange.width, height: stills.orange.height, solid: stills.orange.solid };
+export const bottleImage = { width: stills.orange.width, height: stills.orange.height, solid: stills.orange.solid, hd: stills.orange.hd };
 
 export type FlavourId = 'orange' | 'mojito' | 'grape';
 

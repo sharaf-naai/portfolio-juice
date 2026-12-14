@@ -12,9 +12,8 @@ import { SequencePlayer, type SequenceInfo } from '../sequence';
  */
 export const lineupConfig = {
   sideScale: 0.78,
-  overlap: 0.4, // the scene starts this long before the last card has left
   bottle: { at: 0.4, duration: 1.6 },
-  title: { at: 0.6, duration: 1.2, fromY: 30 }, // vh
+  title: { at: 1.0, duration: 1.2, fromY: 30 }, // vh  (after the squeeze headline has gone)
   sides: { at: 0.8, duration: 1.3, stagger: 0.15, fromY: 60 }, // vh
   labels: { at: 1.8, duration: 0.5 },
   fruit: { at: 0.8, duration: 1.8, fromX: 34, fromY: 18 }, // vw / vh, scaled by depth

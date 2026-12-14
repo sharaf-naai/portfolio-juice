@@ -1,0 +1,23 @@
+/* Scene 4: the zoom. The headline sits big behind the zoomed bottle. */
+.squeeze {
+  --u: min(1vw, 1.8vh);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding-top: 7vh; /* the headline sits high, the bottle rises into it from below */
+  text-align: center;
+}
+.squeeze__headline {
+  font-weight: 800;
+  font-size: min(10.4vw, 19vh);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.squeeze__headline span { display: block; white-space: nowrap; }
+
+/* Mobile keeps the stacked flow until phase 6: a plain headline. */
+@media (max-width: 767px) {
+  .squeeze { min-height: auto; padding: 12vh var(--gutter); }
+  .squeeze__headline { font-size: 11vw; }
+}

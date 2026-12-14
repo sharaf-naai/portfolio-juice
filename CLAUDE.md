@@ -99,10 +99,13 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 - A **thick white wavy line** (SVG path) draws itself across the screen behind the bottle (`stroke-dashoffset` tied to scroll), weaving through the scene.
 - A handwritten note "made for orange lovers" sits near the bottle.
 
-### 4. Headline rise
-- The bottle stays centred and settles. The headline `Squeezed, just the / way you like it.` (heavy, tight leading) **rises from below the bottle and passes behind/above it** to the top.
+### 4. Headline rise: the zoom (changed by Sharaf, sub-phase 5d)
+- After the last card the bottle, facing front, **zooms in** until only the lid down to the label's `jouci` shows, filling about two thirds of the screen height (the logo sits on the bottom edge). The headline `Squeezed, just the / way you like it.` rises **big behind it**. A double-resolution still keeps it sharp while zoomed.
+- Then it **zooms out** and lands in the lineup.
 
-### 5. Flavour lineup
+### 5. Flavour lineup: ingredients (changed by Sharaf, sub-phase 5c)
+- Title "Nothing to hide." with a handwritten hint. Hover (desktop) or tap a bottle: it lifts, spins once and an ingredient card pops up (ingredients, kcal, vitamin C).
+- "What's your flavour?" moves to the finale (5g).
 - The hero bottle scales down and drops into the middle of a lineup. Mojito (left) and Grape (right) rise in from below to flank it, both slightly smaller.
 - A second headline line in `--peel` fades in: `What's your flavour?`
 - Handwritten labels with arrows point to the side bottles: "Mojito", "Grape".
@@ -118,7 +121,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 
 ### Planned (approved by Sharaf, sub-phases 5c–5g)
 - 5c Ingredients lineup: all three bottles; hover/tap spins a bottle and pops an ingredient card.
-- 5d The split: Mojito and Grape slide away, Orange stays under "Squeezed, just the way you like it."
+- 5d (replaced): the zoom with the headline, before the lineup (see scene 4).
 - 5e Benefits section. 5f Reviews section. 5g Finale: the bottles reunite for "What's your flavour?" with a Shop button.
 - Hero nav pills lead to Ingredients, Benefits and Reviews.
 

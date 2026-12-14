@@ -5,6 +5,7 @@
 //                                                (+ .avif for both when AVIF is smaller overall)
 //   assets-src/render/<flavour>/still.png      →  public/img/bottle-<flavour>.webp (lineup / hero stills)
 //                                                public/img/bottle-orange-solid.webp (front view, glass filled with cream)
+//   assets-src/render/orange-hd/still.png      →  public/img/bottle-orange-hd.webp (2× still for the zoom)
 //
 // Every image is cropped to the same box: the union of the bottle's silhouette over all renders,
 // padded, and centred on the turn axis, so nothing is cut off and the bottle never shifts sideways.
@@ -30,6 +31,7 @@ const config = {
   webp: { quality: 70, alphaQuality: 70, effort: 6, smartSubsample: true },
   avif: { quality: 55, effort: 6 },
   stillWidth: 500,
+  hd: { quality: 80 }, // the 2× front still, shown only while the bottle is zoomed in
   fruitWidth: 360, // px: the largest fruit shows ~10 design units wide, so this covers 2x screens
   placeholderWidth: 24,
   budget: { frameKB: 45, sequenceMB: 4.5 },
@@ -188,6 +190,17 @@ if (stills.orange) {
   stills.orange.solid = '/img/bottle-orange-solid.webp';
   console.log(`solid still: ${kb(solid.length)} KB`);
 
+}
+
+// The double-resolution front still (render_all.py --still orange --scale 200): same crop, ×2.
+const hdSrc = `${renders}/orange-hd/still.png`;
+if (stills.orange && existsSync(hdSrc)) {
+  const k = (await sharp(hdSrc).metadata()).width / 1000; // renders are 1000 px wide at 100%
+  const box = Object.fromEntries(Object.entries(crop).map(([key, v]) => [key, Math.round(v * k)]));
+  const buf = await sharp(hdSrc).extract(box).webp({ ...config.webp, quality: config.hd.quality }).toBuffer();
+  writeFileSync(`${root}public/img/bottle-orange-hd.webp`, buf);
+  stills.orange.hd = '/img/bottle-orange-hd.webp';
+  console.log(`hd still: ${box.width}×${box.height}, ${kb(buf.length)} KB`);
 }
 
 // Fruit cutouts for the lineup, trimmed to their edges.

@@ -3,6 +3,7 @@ import { bottleImage, content, flavours } from '../content';
 import { heroSlot } from './hero';
 import { smiley } from '../icons';
 import { addLineup, lineupConfig } from './lineup';
+import { addSqueeze, squeezeConfig } from './squeeze';
 import { SequencePlayer, type SequenceInfo } from '../sequence';
 import sequences from '../sequences.json';
 
@@ -60,6 +61,9 @@ export function mountBottle(): SequencePlayer | undefined {
   const canvas = document.querySelector<HTMLCanvasElement>('.features__canvas');
   if (!turn || !canvas) return undefined;
   player = new SequencePlayer(canvas, turn, document.getElementById('features')!);
+  // The double-resolution still for the zoom (squeeze.ts) waits until the turn has loaded.
+  const hd = document.querySelector<HTMLImageElement>('.bottle__hd');
+  if (hd) player.ready(1).then(() => (hd.src = hd.dataset.src!));
   return player;
 }
 
@@ -81,6 +85,7 @@ export function renderFeatures(): string {
             ? `<canvas class="features__canvas" width="${bottleImage.width}" height="${bottleImage.height}" role="img" aria-label="A bottle of Jouci ${flavours.orange.name} turning"></canvas>`
             : `<img class="features__canvas" src="${flavours.orange.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />`
         }
+        ${bottleImage.hd ? `<img class="bottle__hd" data-src="${bottleImage.hd}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" decoding="async" />` : ''}
       </div>
     </div>
   </div>
@@ -185,5 +190,7 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
     .to('.features__drift', { x: 0, duration: 1, ease: 'sine.inOut' }, cardsEnd - 0.6)
     .to('.features__wave', { autoAlpha: 0, duration: 0.8 }, cardsEnd);
 
-  addLineup(tl, cardsEnd - lineupConfig.overlap);
+  // Scene 4: the zoom with the headline behind; scene 5: the bottle lands in the lineup.
+  const landing = addSqueeze(tl, cardsEnd - squeezeConfig.overlap);
+  addLineup(tl, landing - lineupConfig.bottle.at);
 }
