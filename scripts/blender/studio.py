@@ -107,12 +107,12 @@ def render_settings(samples=None, scale=100):
     s.cycles.denoiser = 'OPENIMAGEDENOISE'
 
     # Glass + liquid need deep transmission paths; caustics off (noise, and not needed for the look).
-    s.cycles.max_bounces = 24
+    s.cycles.max_bounces = 1024  # global cap: must exceed volume_bounces, the per-type caps below do the limiting
     s.cycles.transmission_bounces = 24
     s.cycles.transparent_max_bounces = 24
     s.cycles.glossy_bounces = 8
     s.cycles.diffuse_bounces = 4
-    s.cycles.volume_bounces = 128  # dense juice needs long scattering paths, or it goes dark and brown
+    s.cycles.volume_bounces = 1024  # dense juice needs long scattering paths, or it goes dark and brown
     s.cycles.caustics_reflective = False
     s.cycles.caustics_refractive = False
     s.cycles.blur_glossy = 1.0

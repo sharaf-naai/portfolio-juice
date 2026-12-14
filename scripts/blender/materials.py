@@ -13,6 +13,9 @@ from common import hex_rgba, tokens, RENDER
 LOOK = {
     'glass': {'roughness': 0.03, 'ior': 1.5, 'tint': (0.965, 0.985, 0.975, 1)},
     'liquid': {'ior': 1.34, 'roughness': 0.05, 'density': 700.0, 'anisotropy': 0.2},  # density in 1/m: mean free path ~1.4 mm, opaque across the bottle
+    # Per-flavour, per-channel trim on the juice's target reflectance, calibrated by measuring
+    # the rendered juice against its token colour (AgX and the glass shift it a little).
+    'juice_trim': {'orange': (0.7, 0.5, 0.15), 'mojito': (0.75, 0.75, 0.3), 'grape': (0.5, 0.45, 0.5)},
     'label': {'roughness': 0.75, 'specular': 0.2, 'bump': 0.05, 'bump_scale': 900.0},
     'ceramic': {'color': (0.93, 0.92, 0.89, 1), 'roughness': 0.2, 'coat': 0.6},
     'rubber': {'color': (0.55, 0.1, 0.05, 1), 'roughness': 0.55},
@@ -27,6 +30,24 @@ def _principled(name):
     return m, nt, nt.nodes['Principled BSDF']
 
 
+def _shadow_clear(nt, p, tint=(1, 1, 1, 1)):
+    """Let shadow rays pass straight through a refractive surface.
+
+    Without this, Cycles can't connect anything *inside* the glass to the lights (those
+    paths are refractive caustics), so the juice is lit only by stray bounces and renders
+    dark brown. Camera rays still see the full Principled surface.
+    """
+    out = nt.nodes['Material Output']
+    lp = nt.nodes.new('ShaderNodeLightPath')
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    tr.inputs['Color'].default_value = tint
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(lp.outputs['Is Shadow Ray'], mix.inputs['Fac'])
+    nt.links.new(p.outputs['BSDF'], mix.inputs[1])
+    nt.links.new(tr.outputs['BSDF'], mix.inputs[2])
+    nt.links.new(mix.outputs['Shader'], out.inputs['Surface'])
+
+
 def glass():
     c = LOOK['glass']
     m, nt, p = _principled('glass')
@@ -34,6 +55,7 @@ def glass():
     p.inputs['Transmission Weight'].default_value = 1.0
     p.inputs['IOR'].default_value = c['ior']
     p.inputs['Roughness'].default_value = c['roughness']
+    _shadow_clear(nt, p, (0.92, 0.94, 0.93, 1))  # ~ two glass interfaces' worth of loss
     return m
 
 
@@ -66,11 +88,14 @@ def liquid(flavour):
 
     vol = nt.nodes.new('ShaderNodeVolumePrincipled')
     # With Absorption Color black, Principled Volume's single-scatter albedo equals Color.
-    vol.inputs['Color'].default_value = tuple(_albedo_for(v, c['anisotropy']) for v in col[:3]) + (1,)
+    trim = LOOK['juice_trim'].get(flavour, (1.0, 1.0, 1.0))
+    target = [min(v * t, 0.97) for v, t in zip(col[:3], trim)]
+    vol.inputs['Color'].default_value = tuple(_albedo_for(v, c['anisotropy']) for v in target) + (1,)
     vol.inputs['Absorption Color'].default_value = (0, 0, 0, 1)
     vol.inputs['Density'].default_value = c['density']
     vol.inputs['Anisotropy'].default_value = c['anisotropy']
     nt.links.new(vol.outputs['Volume'], nt.nodes['Material Output'].inputs['Volume'])
+    _shadow_clear(nt, p)
     return m
 
 
