@@ -21,7 +21,8 @@
       "src": "/img/bottle-orange.webp",
       "width": 500,
       "height": 1564,
-      "solid": "/img/bottle-orange-solid.webp"
+      "solid": "/img/bottle-orange-solid.webp",
+      "hd": "/img/bottle-orange-hd.webp"
     },
     "mojito": {
       "src": "/img/bottle-mojito.webp",
