@@ -4,3 +4,4 @@ reference/frames
 assets-src/render
 .DS_Store
 reference/*.mov
+__pycache__

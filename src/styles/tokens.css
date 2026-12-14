@@ -11,6 +11,11 @@
   --liquid-mojito: #B4D46A;
   --liquid-grape: #6E2A5E;
 
+  /* Label ink per flavour (printed on cream paper, so darker than the liquids) */
+  --label-orange: #E8622C;
+  --label-mojito: #5E8C2A;
+  --label-grape: #6E2A5E;
+
   /* Type */
   --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
   --font-body: 'Manrope', system-ui, sans-serif;

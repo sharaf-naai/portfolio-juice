@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "render": "/Applications/Blender.app/Contents/MacOS/Blender -b -P scripts/blender/render_all.py",
     "frames": "node scripts/encode-frames.mjs",
-    "reference": "mkdir -p reference/frames && for f in reference/*.mov; do ffmpeg -loglevel error -y -i \"$f\" -vf fps=4,scale=960:-1 reference/frames/f_%03d.jpg; done"
+    "reference": "mkdir -p reference/frames && for f in reference/*.mov; do ffmpeg -loglevel error -y -i \"$f\" -vf fps=4,scale=960:-1 reference/frames/f_%03d.jpg; done",
+    "labels": "node scripts/labels.mjs",
+    "render": "/Applications/Blender.app/Contents/MacOS/Blender -b -P scripts/blender/render_all.py"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",
