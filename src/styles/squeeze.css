@@ -18,6 +18,6 @@
 
 /* Mobile keeps the stacked flow until phase 6: a plain headline. */
 @media (max-width: 767px) {
-  .squeeze { min-height: auto; padding: 12vh var(--gutter); }
-  .squeeze__headline { font-size: 11vw; }
+  .squeeze { min-height: auto; padding: 9vh var(--gutter) 2vh; }
+  .squeeze__headline { font-size: 8.6vw; }
 }

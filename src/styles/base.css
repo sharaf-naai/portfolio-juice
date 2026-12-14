@@ -106,3 +106,36 @@ ul { margin: 0; padding: 0; list-style: none; }
   .scene, .benefits, .reviews, .finale { opacity: 0; transition: opacity 0.6s ease; }
   .scene.is-in, .benefits.is-in, .reviews.is-in, .finale.is-in { opacity: 1; }
 }
+
+/* Phones: each block fades up once as it comes into view (mobile.ts). `translate`, not
+   `transform`, so it never fights an element's own transform. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    translate: 0 18px;
+    transition: opacity 0.5s ease, translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal].is-in { opacity: 1; translate: 0 0; }
+}
+
+/* Phones turned sideways keep the phone layout, but its width-based sizes are capped by the
+   (short) height so the hero stays about one screen and the bottles fit. `:root` outranks the
+   section files' own phone rules, which load after this file. */
+@media (max-width: 767px) and (orientation: landscape) {
+  :root .hero__brand { width: min(64vw, 56svh); }
+  :root .hero__stage { width: min(82vw, 100svh); margin-left: auto; margin-right: auto; }
+  :root .stat { width: min(18vw, 22svh); }
+  :root .stat__value { font-size: min(5.4vw, 6.6svh); }
+  :root .stat__label { font-size: min(2.3vw, 2.8svh); }
+  :root .hero__headline { font-size: min(17vw, 18svh); }
+  :root .features__bottle { width: min(34vw, 26svh); }
+  :root .lineup { --u: min(1.9vw, 2.6svh); }
+  :root .lineup__bottle { width: min(17vw, 22svh); }
+  :root .is-side .lineup__bottle { width: calc(min(17vw, 22svh) * 0.78); }
+  :root .lineup { min-height: 150svh; }
+  :root .lineup .fruit { width: min(18vw, 20svh); }
+  :root .lineup__title { font-size: min(9vw, 12svh); }
+  :root .finale__bottle { width: min(24vw, 26svh); }
+  :root .finale__bottle.is-side { width: calc(min(24vw, 26svh) * 0.82); }
+}

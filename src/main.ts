@@ -59,7 +59,8 @@ app.innerHTML = `<div class="show" id="show">${renderHero()}${renderWave()}${ren
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
 // Reduced motion: native, unsmoothed scrolling and instant jumps.
-const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false, smoothWheel: !window.matchMedia(motionConfig.reduced).matches });
+// Smooth wheel scrolling on big screens only: phones and reduced motion scroll natively.
+const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false, smoothWheel: window.matchMedia(motionConfig.choreography).matches });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
@@ -121,12 +122,7 @@ function build() {
 }
 
 function buildPhone() {
-  mm.add(motionConfig.phone, () => {
-    addMobile();
-    addBenefits();
-    addReviews();
-    addFinale();
-  });
+  mm.add(motionConfig.phone, () => addMobile());
 }
 
 function toggle(a: gsap.core.Animation, on: boolean) {
@@ -134,7 +130,8 @@ function toggle(a: gsap.core.Animation, on: boolean) {
 }
 
 const reduced = window.matchMedia(motionConfig.reduced).matches;
-const player = mountBottle(reduced);
+// Only the big-screen choreography turns the bottle; everywhere else one still frame loads.
+const player = mountBottle(!window.matchMedia(motionConfig.choreography).matches);
 build();
 buildPhone();
 bindLineup();

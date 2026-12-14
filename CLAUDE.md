@@ -128,6 +128,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 
 ### Global
 - On mobile (<768px) every scene keeps its idea: stack the hero (wordmark, bottle, headline), make the cards full width under the bottle and drop the alternating sides, and use fewer fruits.
+- **Phones are plain and fast (Sharaf's call):** native scrolling (no smoothing), no pins, no scrub. Each block fades up once as it comes into view. The bottle is one still frame (no turn frames download). The juice wave is a calm, static band. Sideways phones keep this layout with sizes capped by the screen height.
 - `prefers-reduced-motion`: no scrub, no flying. The scenes cross-fade and show a single bottle frame.
 
 ---

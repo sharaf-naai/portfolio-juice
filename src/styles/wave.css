@@ -107,8 +107,13 @@
 }
 
 /* Phones: a narrow screen squeezes the crest into spikes; stretch it wider and keep it lower. */
+/* Phones: a calm, static divider from the hero's pulp into the cream: one gentle juice band.
+   No splash, no pulp, no motion. */
 @media (max-width: 767px) {
-  .wave__crest { width: 700%; height: 17vh; margin-left: -300%; }
-  .wave__crest--tail { margin-left: -300%; }
-  .wave__splash { translate: 0 7vh; }
+  .wave { height: 96px; min-height: 0; background: linear-gradient(var(--pulp) 50%, var(--cream) 50%); }
+  .wave__body--back, .wave__splash, .wave__bits, .wave__note, .wave__crest .wave__foam, .wave__crest .wave__shine { display: none; }
+  .wave__body--front { inset: 8px 0 auto; height: 80px; transform: none !important; }
+  .wave__crest { width: 300%; height: 26px; margin-left: -100%; transform: none !important; }
+  .wave__crest--tail { margin-left: -100%; transform: scaleY(-1) !important; }
+  .wave__fill { flex: none; height: 28px; }
 }

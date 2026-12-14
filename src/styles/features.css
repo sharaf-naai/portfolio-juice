@@ -81,19 +81,13 @@
 
 /* Phones with motion (mobile.ts): the scene pins, the bottle stands at the top and turns,
    the cards come up one at a time in the same spot under it. */
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .features { height: 100vh; height: 100svh; min-height: 0; padding: 0; }
-  .features__bottle {
-    --w: min(36vw, 17svh);
-    position: absolute;
-    left: 50%;
-    top: 8svh;
-    width: var(--w);
-    margin: 0 0 0 calc(var(--w) * -0.5);
-  }
-  .features__note { top: 7svh; right: 5vw; }
-  .features__cards { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 6svh; top: auto; margin: 0; display: block; }
-  .card { position: absolute; inset: auto 0 0 0 !important; } /* beats the stacked layout's inset: auto */
+@media (max-width: 767px) {
+  .features { min-height: 0; padding: 7vh var(--gutter) 6vh; }
+  .features__wave { display: none; }
+  .features__bottle { width: 34vw; }
+  .features__note { top: 9vh; right: 8vw; }
+  /* Flat, evenly spaced cards: the inline --tilt is for the desktop scene. */
+  .card { transform: none !important; rotate: none; }
 }
 
 /* Reduced motion on wider screens: no pin, so the cards sit in a row under the bottle. */

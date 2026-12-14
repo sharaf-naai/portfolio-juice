@@ -158,8 +158,8 @@
 
 /* Mobile: stack wordmark, bottle, headline */
 @media (max-width: 767px) {
-  .hero { --u: 1vw; height: auto; min-height: 100svh; padding-bottom: 96px; }
-  .hero__brand { position: relative; left: auto; top: auto; transform: none; width: 64vw; margin: 20px auto 0; display: block; }
+  .hero { --u: 1vw; height: auto; min-height: 100svh; padding: 20px 0 96px; } /* padding, not the brand's margin: a margin would collapse through and leave a cream strip on top */
+  .hero__brand { position: relative; left: auto; top: auto; transform: none; width: 64vw; margin: 0 auto; display: block; }
   .hero__stage { position: relative; left: auto; top: auto; width: 82vw; margin: 4vw auto 0 10vw; }
   .stat { width: 18vw; }
   .stat__value { font-size: 5.4vw; }
@@ -173,4 +173,11 @@
   .hero__cta { font-size: 14px; }
   .hero__nav { display: none; }
   .hero__bar { bottom: 24px; }
+}
+
+/* Phones turned sideways get the big-screen layout at a very short height: keep the hero to the
+   wordmark, bottle, headline and button so nothing runs into the bottom bar. */
+@media (min-width: 768px) and (max-height: 500px) {
+  .hero__body, .hero__nav { display: none; }
+  .hero__cta { margin-top: calc(var(--u) * 1.2); }
 }
