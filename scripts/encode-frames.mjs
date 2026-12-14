@@ -5,8 +5,8 @@
 //                                                (+ .avif for both when AVIF is smaller overall)
 //   assets-src/render/<flavour>/still.png      →  public/img/bottle-<flavour>.webp (lineup / hero stills)
 //   assets-src/render/orange-hd/still.png      →  public/img/bottle-orange-hd.webp (2× still for the zoom)
-//   assets-src/render/orange/toss_001…049.png  →  public/seq/toss/d_000….webp (the flight; square, glass
-//                                                filled with cream so it stays solid in the air)
+//   assets-src/render/orange/toss_001…049.png  →  public/seq/toss/d_000….webp (the flight; square around
+//                                                the pivot, sharp, with see-through glass)
 //
 // Every image is cropped to the same box: the union of the bottle's silhouette over all renders,
 // padded, and centred on the turn axis, so nothing is cut off and the bottle never shifts sideways.
@@ -35,7 +35,8 @@ const config = {
   hd: { quality: 80 }, // the 2× front still, shown only while the bottle is zoomed in
   // The toss: square frames centred on the bottle's pivot. Smaller than the turn per bottle pixel:
   // it is always moving fast. Rendered at --scale 60 of 1800 px square (render_all.py TOSS).
-  toss: { frames: 49, sizes: { d: 900, m: 560 }, turnSize: 1800 },
+  // solid: fill the glass with cream (opaque). Off: real see-through glass (Sharaf's call).
+  toss: { frames: 49, sizes: { d: 900, m: 560 }, turnSize: 1800, solid: false },
   fruitWidth: 360, // px: the largest fruit shows ~10 design units wide, so this covers 2x screens
   placeholderWidth: 24,
   budget: { frameKB: 45, sequenceMB: 4.5 },
@@ -140,7 +141,7 @@ if (stillsOnly) {
   let maxD = 0;
   for (const [i, f] of tossFrames.entries()) {
     const n = String(i).padStart(3, '0');
-    const solid = await (await solidify(sharp(src(f)).extract(box))).png().toBuffer();
+    const solid = config.toss.solid ? await (await solidify(sharp(src(f)).extract(box))).png().toBuffer() : await sharp(src(f)).extract(box).png().toBuffer();
     for (const [key, w] of Object.entries(config.toss.sizes)) {
       const base = sharp(solid).resize({ width: Math.min(w, box.width) });
       const webp = await base.clone().webp(config.webp).toBuffer();
