@@ -7,7 +7,7 @@ import '@fontsource/caveat/latin-500.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/hero.css';
-import './styles/band.css';
+import './styles/wave.css';
 import './styles/features.css';
 import './styles/lineup.css';
 import './styles/loader.css';
@@ -22,7 +22,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 import { renderHero, heroIntro, heroIdle } from './sections/hero';
-import { renderBand, addIntro } from './sections/band';
+import { renderWave, addIntro } from './sections/wave';
 import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sections/features';
 import { bottleImage } from './content';
 import { renderLineup, lineupIdle, bindLineup, deselectLineup } from './sections/lineup';
@@ -55,7 +55,7 @@ document.documentElement.style.setProperty('--bottle-h', String(bottleImage.heig
 
 // Every scene is stacked in one pinned layer and choreographed on one timeline.
 const app = document.getElementById('app')!;
-app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderBenefits()}${renderReviews()}${renderFinale()}${renderShop()}${renderLoader()}`;
+app.innerHTML = `<div class="show" id="show">${renderHero()}${renderWave()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderBenefits()}${renderReviews()}${renderFinale()}${renderShop()}${renderLoader()}`;
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
 // Reduced motion: native, unsmoothed scrolling and instant jumps.

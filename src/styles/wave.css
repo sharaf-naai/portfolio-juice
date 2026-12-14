@@ -1,0 +1,73 @@
+/* Scene 2: the juice wave (wave.ts). */
+.wave {
+  --u: min(1vw, 1.8vh);
+  background: var(--cream);
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+}
+.wave__body {
+  --juice: var(--liquid-orange);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 112vh;
+  display: flex;
+  flex-direction: column;
+  /* Resting state (reduced motion, no GSAP): the crest crosses the middle of the scene. */
+  transform: translateY(46vh);
+  will-change: transform;
+  color: var(--juice);
+}
+.wave__body--back { --juice: var(--peel); transform: translateY(40vh); }
+.wave__crest {
+  display: block;
+  flex: none;
+  width: 300%;
+  max-width: none; /* the base reset caps svg at 100% */
+  height: clamp(100px, 15vh, 190px);
+  margin: 0 0 -1px -100%; /* a screen of crest on each side, so it never runs out while sliding */
+}
+.wave__crest path { fill: currentColor; }
+.wave__crest .wave__shine {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+/* The trailing edge: the same crest, upside down, so the juice drains off in a wave. */
+.wave__crest--tail { transform: scaleY(-1); margin: -1px 0 0 -100%; }
+.wave__fill {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--juice) 88%, var(--line)), var(--juice) 30%);
+}
+.wave__body--back .wave__fill { background: var(--juice); }
+
+.wave__bits { position: absolute; inset: 0; }
+.wave__bits > i { position: absolute; display: block; will-change: transform; }
+.wave__pulp {
+  width: calc(var(--u) * var(--s));
+  height: calc(var(--u) * var(--s) * 2.6);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cream) 55%, #FFC24A);
+  opacity: 0.75;
+}
+.wave__bubble {
+  width: calc(var(--u) * var(--s));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--line) 75%, transparent);
+  background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--line) 70%, transparent) 0 18%, transparent 20%);
+}
+
+.wave__note {
+  position: absolute;
+  right: 18%;
+  top: 76%;
+  z-index: 1;
+  transform: rotate(-6deg);
+}

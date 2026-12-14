@@ -79,8 +79,7 @@ export const content = {
     shop: 'Shop all',
   },
 
-  band: {
-    text: 'It’s Jouci · It’s Jouci · It’s Jouci · It’s Jouci · It’s Jouci · ',
+  wave: {
     note: 'why people\nlove it',
   },
 

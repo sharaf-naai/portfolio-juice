@@ -1,10 +1,10 @@
 import gsap from 'gsap';
-import { bandConfig } from './band';
+
 import { turnBottle } from './features';
 
 /**
  * Phones (< 768 px, motion allowed): every scene keeps its idea in a lighter, stacked form.
- * - Band: the text runs along the curves as you scroll past.
+ * - Juice wave: rises through its section as you scroll past, pulp drifting inside it.
  * - Features: pinned; the bottle turns once while the four cards come up one at a time, full
  *   width under it (no alternating sides), and the wavy line draws itself.
  * - Headline and lineup rise in; benefits, reviews and the finale use their own reveals.
@@ -31,12 +31,14 @@ export const mobileConfig = {
 export function addMobile(): void {
   const c = mobileConfig;
 
-  // Band: the text slides along both curves while the band crosses the screen.
-  const b = bandConfig;
-  const band = { trigger: '.band', start: 'top bottom', end: 'bottom top', scrub: c.scrub };
-  gsap.fromTo('.band__up textPath', { attr: { startOffset: b.up.textFrom } }, { attr: { startOffset: b.up.textTo }, ease: 'none', scrollTrigger: band });
-  gsap.fromTo('.band__down textPath', { attr: { startOffset: b.down.textFrom } }, { attr: { startOffset: b.down.textTo }, ease: 'none', scrollTrigger: band });
-  gsap.fromTo('.band__note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, ease: 'power2.out', scrollTrigger: { ...band, start: 'top 60%', end: 'top 20%' } });
+  // Juice wave: both layers rise through the section while it scrolls past.
+  const wave = { trigger: '.wave', start: 'top bottom', end: 'bottom top', scrub: c.scrub };
+  const vhm = (n: number) => () => (window.innerHeight * n) / 100;
+  gsap.fromTo('.wave__body--back', { y: vhm(8) }, { y: vhm(-30), ease: 'none', scrollTrigger: { ...wave, invalidateOnRefresh: true } });
+  gsap.fromTo('.wave__body--front', { y: vhm(16) }, { y: vhm(-20), ease: 'none', scrollTrigger: { ...wave, invalidateOnRefresh: true } });
+  gsap.fromTo('.wave__body--back .wave__crest', { xPercent: 0 }, { xPercent: -18, ease: 'none', scrollTrigger: wave });
+  gsap.fromTo('.wave__body--front .wave__crest', { xPercent: 0 }, { xPercent: 14, ease: 'none', scrollTrigger: wave });
+  gsap.fromTo('.wave__note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, ease: 'power2.out', scrollTrigger: { ...wave, start: 'top 60%', end: 'top 20%' } });
 
   // Features: pinned, the bottle turns while the cards pass one at a time.
   const f = c.features;

@@ -11,7 +11,7 @@ The motion reference is a screen recording in `reference/` (a different brand's 
 - **Vite + vanilla TypeScript**: no framework, so the runtime stays tiny
 - **GSAP + ScrollTrigger** for all scroll animation, **Lenis** for smooth scroll
 - **Bottle = pre-rendered image sequence**: photoreal frames rendered in **Blender Cycles**, drawn on a `<canvas>` as you scroll. Do NOT use real-time Three.js for the bottle, because pre-rendered frames look more realistic and run smoothly on any phone.
-- SVG for the curved marquee band and the wavy line
+- SVG for the juice wave and the wavy line
 - Fonts self-hosted through `@fontsource`, subset to Latin
 - Deploys as a static site (Vercel or Netlify)
 
@@ -43,7 +43,7 @@ public/seq/<flavour>/   encoded frames: d_000.webp… (desktop), m_000.webp… (
 public/img/             stills: lineup bottles, fruit cutouts, og-image
 src/main.ts             boot: Lenis + GSAP + preload
 src/sequence.ts         canvas image-sequence player
-src/sections/*.ts       one file per scene (loader, hero, band, features, lineup)
+src/sections/*.ts       one file per scene (loader, hero, wave, features, lineup, …)
 src/content.ts          ALL copy, stats and flavour data (single source of truth)
 src/styles/             tokens.css, base.css, one css file per section
 ```
@@ -83,9 +83,9 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 - **Right:** a three-line uppercase condensed headline (e.g. `SQUEEZED / NOT / STIRRED`), one short body line, and a small pill CTA "Order now" with an arrow.
 - **Bottom bar:** three round social icons on the left, nav pills in the middle (Ingredients · Benefits · Reviews), and an "Shop all" pill with an arrow on the right.
 
-### 2. Curved marquee band (the transition)
-- Two thick ink-coloured curved bands (SVG `textPath`) carrying the repeating text `It's Jouci · It's Jouci ·`. One arcs up from the bottom and the other sweeps down from the top, and they cross.
-- As you scroll, the text moves along the path, the hero slides up and away, and the background turns from `--pulp` to `--cream` behind the bands.
+### 2. Juice wave (the transition; replaced the marquee bands, Sharaf's call)
+- A wall of orange juice with a glossy, rippling crest rises from the bottom as you scroll and washes the hero away. A deep orange back wave leads and the bright juice follows; pulp bits and bubbles drift inside it with parallax.
+- Its wavy trailing edge drains off the top and reveals the cream features scene, while the bottle is tossed out of it.
 - The handwritten note "why people love it" fades in.
 
 ### 3. Features (cream background, pinned, the longest scene)
