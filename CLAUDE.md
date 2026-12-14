@@ -89,7 +89,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 - The handwritten note "why people love it" fades in.
 
 ### 3. Features (cream background, pinned, the longest scene)
-- **One bottle travels through every scene (changed by Sharaf):** the hero's bottle itself leaves its slot as the hero slides away, is tossed: it arcs up, flips end over end, tips diagonally toward the viewer and spins on its own axis while zooming in, staying sharp in the air with real see-through glass (no blur; Sharaf's call), and settles near the centre, upright.
+- **One bottle travels through every scene (changed by Sharaf):** the hero's bottle itself leaves its slot as the hero slides away, is tossed: it arcs up, flips end over end in the screen plane and spins on its own axis while zooming in (no 3D tilt or perspective stretch; Sharaf's call), staying sharp in the air with real see-through glass (no blur; Sharaf's call), and settles near the centre, upright.
 - While pinned, scrolling **turns the bottle about 180–360° around its vertical axis** using the image sequence, plus slight position drift left and right.
 - **Four feature cards**, one at a time, alternating sides and overlapping the bottle a little. Each is a rounded `--pulp` card with a small line-drawn smiley icon, a condensed uppercase title and two lines of body text. Each slides and rotates in (about 4°) and leaves upward.
   1. MORE FRUIT

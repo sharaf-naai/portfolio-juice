@@ -27,9 +27,9 @@ export const featuresConfig = {
   },
   bottle: {
     // The toss from the hero slot, timed from the start of the stage (the hero starts to slide
-    // at 0): the bottle rises on an arc, flips end over end while tipping diagonally toward the
-    // viewer and spinning on its own axis (the 360° turn frames), zooms in, then drops upright
-    // into the centre. The glass stays see-through.
+    // at 0): the bottle rises on an arc, flips end over end in the screen plane while spinning on
+    // its own axis (the 360° turn frames), zooms in, then drops upright into the centre. No 3D
+    // tilt: the bottle is never stretched by perspective (Sharaf's call). The glass stays see-through.
     flight: {
       at: 0.1,
       out: 1.5, // hero slot → top of the arc, mid-flip
@@ -38,9 +38,6 @@ export const featuresConfig = {
       midX: 0.25, // fraction of the hero offset still left at the top of the arc
       lift: 14, // vh above the settled position at the top of the arc
       flip: 360, // deg in the screen plane, ends upright
-      tip: 38, // deg of rotationX at mid-flip: the diagonal tumble toward the viewer
-      tipY: -22, // deg of rotationY at mid-flip
-      perspective: 1100, // px
       spin: 1, // turns around its own axis (image sequence) while in the air
     },
     floatFade: 0.5, // the hero's idle float fades out over this long once the flight starts
@@ -143,7 +140,6 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   };
   const mid = f.at + f.out;
   const settled = mid + f.in;
-  gsap.set(bottle, { transformPerspective: f.perspective });
   // The path: up the arc (decelerating), then down into place.
   tl.fromTo(
     bottle,
@@ -152,14 +148,9 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
     f.at,
   )
     .to(bottle, { x: 0, y: 0, scale: 1, duration: f.in, ease: 'power2.inOut' }, mid)
-    // The tumble: end over end in the screen plane, tipping diagonally toward the viewer.
-    .fromTo(
-      bottle,
-      { rotation: () => from().rotation, rotationX: 0, rotationY: 0 },
-      { rotation: () => (from().rotation + f.flip) / 2, rotationX: f.tip, rotationY: f.tipY, duration: f.out, ease: 'sine.in', immediateRender: true },
-      f.at,
-    )
-    .to(bottle, { rotation: f.flip, rotationX: 0, rotationY: 0, duration: f.in, ease: 'power2.out' }, mid)
+    // The tumble: end over end in the screen plane (the turn frames add the spin).
+    .fromTo(bottle, { rotation: () => from().rotation }, { rotation: () => (from().rotation + f.flip) / 2, duration: f.out, ease: 'sine.in', immediateRender: true }, f.at)
+    .to(bottle, { rotation: f.flip, duration: f.in, ease: 'power2.out' }, mid)
     // The contact shadow shows only while the bottle is grounded.
     .fromTo('.features__bottle .shadow', { autoAlpha: 1 }, { autoAlpha: 0, duration: f.out * 0.3, immediateRender: true }, f.at)
     .to('.features__bottle .shadow', { autoAlpha: 1, duration: f.in * 0.4 }, settled - f.in * 0.4);
