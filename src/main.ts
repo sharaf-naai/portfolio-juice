@@ -14,6 +14,7 @@ import './styles/loader.css';
 import './styles/shop.css';
 import './styles/squeeze.css';
 import './styles/benefits.css';
+import './styles/reviews.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -26,6 +27,7 @@ import { bottleImage } from './content';
 import { renderLineup, lineupIdle, bindLineup, deselectLineup } from './sections/lineup';
 import { renderSqueeze } from './sections/squeeze';
 import { renderBenefits, addBenefits } from './sections/benefits';
+import { renderReviews, addReviews, bindReviews } from './sections/reviews';
 import { renderLoader, playLoader, loaderConfig } from './sections/loader';
 import { renderShop, bindShop } from './sections/shop';
 
@@ -46,7 +48,7 @@ document.documentElement.style.setProperty('--bottle-h', String(bottleImage.heig
 
 // Every scene is stacked in one pinned layer and choreographed on one timeline.
 const app = document.getElementById('app')!;
-app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderBenefits()}${renderShop()}${renderLoader()}`;
+app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderBenefits()}${renderReviews()}${renderShop()}${renderLoader()}`;
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
 const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false });
@@ -97,6 +99,7 @@ function build() {
 
     addFeatures(tl, addIntro(tl));
     addBenefits();
+    addReviews();
     lineupAt = tl.labels.lineup;
     heroFloat.tween.play();
     show = tl.scrollTrigger;
@@ -112,9 +115,10 @@ function toggle(a: gsap.core.Animation, on: boolean) {
   if (on === a.paused()) a.paused(!on);
 }
 
-const player = mountBottle();
+const player = mountBottle(window.matchMedia(motionConfig.choreography).matches);
 build();
 bindLineup();
+bindReviews();
 bindShop({ onOpen: () => lenis.stop(), onClose: () => lenis.start() });
 const intro = heroIntro(); // sets the hero's start state now, plays as the loader hands over
 

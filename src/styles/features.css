@@ -26,8 +26,20 @@
 .features__drift,
 .bottle__float { position: relative; }
 .features__canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / var(--bottle-h); position: relative; }
-/* The toss (features.ts): a cream-filled copy behind the canvas keeps the glass solid in mid-air. */
-.bottle__solid,
+/* The toss (features.ts): square frames centred on the bottle's pivot (from the encoder). */
+.bottle__toss {
+  position: absolute;
+  left: calc(var(--cx) * 100%);
+  top: calc(var(--cy) * 100%);
+  width: calc(var(--side) * 100%);
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  max-width: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* The double-resolution still for the zoom (squeeze.ts). */
 .bottle__hd {
   position: absolute;
   inset: 0;

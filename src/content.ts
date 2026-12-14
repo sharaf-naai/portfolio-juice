@@ -1,13 +1,13 @@
 // Single source of truth for all copy, stats and flavour data.
 import sequences from './sequences.json';
 
-type Still = { src: string; width: number; height: number; solid?: string; hd?: string };
+type Still = { src: string; width: number; height: number; hd?: string };
 const stills = sequences.stills as Record<string, Still>;
 /** Encoded Blender still (scripts/encode-frames.mjs). */
 const still = (id: string): string => stills[id].src;
 
 /** Every bottle image shares one crop, so one size: use it for width/height and aspect ratios. */
-export const bottleImage = { width: stills.orange.width, height: stills.orange.height, solid: stills.orange.solid, hd: stills.orange.hd };
+export const bottleImage = { width: stills.orange.width, height: stills.orange.height, hd: stills.orange.hd };
 
 export type FlavourId = 'orange' | 'mojito' | 'grape';
 
@@ -74,7 +74,7 @@ export const content = {
     nav: [
       { label: 'Ingredients', href: '#lineup' },
       { label: 'Benefits', href: '#benefits' },
-      { label: 'Reviews', href: '#lineup' },
+      { label: 'Reviews', href: '#reviews' },
     ],
     shop: 'Shop all',
   },
@@ -113,6 +113,24 @@ export const content = {
       { icon: 'drop', title: 'Hydration', body: 'Mostly water, all of it from fruit.' },
       { icon: 'leaf', title: 'Gut-friendly', body: 'Pressed, not filtered, so the good stuff stays.' },
     ] as { icon: 'sun' | 'shield' | 'drop' | 'leaf'; title: string; body: string }[],
+  },
+
+  /** Reviews (5f): fictional, like the brand, and the page says so. */
+  reviews: {
+    title: 'Overheard at the jouci bar.',
+    hint: 'drag me',
+    disclaimer: 'Reviews are made up. So is jouci (for now).',
+    prev: 'Previous reviews',
+    next: 'More reviews',
+    stars: (n: number) => `${n} out of 5 stars`,
+    items: [
+      { quote: 'Tastes like the orange is still on the tree. I didn’t know juice could do that.', name: 'Salma', city: 'Marrakech', flavour: 'orange', stars: 5 },
+      { quote: 'A mojito with no rum and I don’t even miss it. The mint is unreal.', name: 'Yassine', city: 'Casablanca', flavour: 'mojito', stars: 5 },
+      { quote: 'My kids think it’s soda. It’s just grapes. I’m not telling them.', name: 'Nadia', city: 'Rabat', flavour: 'grape', stars: 5 },
+      { quote: 'Grabbed one at the Médina kiosk after a long walk. Best ten seconds of my day.', name: 'Hamza', city: 'Fès', flavour: 'orange', stars: 5 },
+      { quote: 'Cold, cloudy, a little tangy. Exactly what orange juice used to taste like.', name: 'Imane', city: 'Tangier', flavour: 'orange', stars: 5 },
+      { quote: 'The swing-top alone is worth it. I keep refilling the bottle with water.', name: 'Karim', city: 'Agadir', flavour: 'mojito', stars: 4 },
+    ] as { quote: string; name: string; city: string; flavour: FlavourId; stars: number }[],
   },
 
   /** Shop panel (Shop all / Order now). A demo: nothing is sold. Prices in Moroccan dirhams. */

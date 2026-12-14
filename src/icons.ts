@@ -42,6 +42,8 @@ export const benefitIcons = {
   leaf: `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path ${ln} d="M10 38 C8 20 20 8 40 8 C40 28 28 40 10 38 Z"/><path ${ln} d="M10 38 C18 28 24 22 32 16"/></svg>`,
 };
 
+export const star = `<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+
 export const arrowRight = `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
   <path d="M3 8 H13 M9 4 L13 8 L9 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;

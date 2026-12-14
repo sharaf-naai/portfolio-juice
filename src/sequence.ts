@@ -29,6 +29,8 @@ export interface PlayerOptions {
   size?: FrameSize;
   /** Load nothing (not even frame 0) until start() is called. */
   lazy?: boolean;
+  /** false for a one-way sequence (the toss): progress 0..1 maps to first..last frame, no wrap. */
+  loop?: boolean;
 }
 
 export const sequenceConfig = {
@@ -118,10 +120,10 @@ export class SequencePlayer {
     this.io.observe(trigger);
   }
 
-  /** 0..1 around the full turn. */
+  /** 0..1 around the full turn (or first → last frame of a one-way sequence). */
   setProgress(p: number) {
     const n = this.info.count;
-    const i = ((Math.floor(p * n) % n) + n) % n;
+    const i = this.loops ? ((Math.floor(p * n) % n) + n) % n : Math.round(Math.min(1, Math.max(0, p)) * (n - 1));
     if (i !== this.wanted) {
       this.wanted = i;
       this.invalidate();
@@ -180,19 +182,23 @@ export class SequencePlayer {
     await Promise.all(Array.from({ length: sequenceConfig.concurrency }, worker));
   }
 
+  private get loops() {
+    return this.options.loop !== false;
+  }
+
   private distance(i: number) {
     const n = this.info.count;
     const d = Math.abs(i - this.wanted) % n;
-    return Math.min(d, n - d);
+    return this.loops ? Math.min(d, n - d) : d;
   }
 
   private nearestLoaded(): number {
     const n = this.info.count;
-    for (let d = 0; d <= n / 2; d++) {
-      const a = (this.wanted + d) % n;
-      if (this.frames[a]) return a;
-      const b = (this.wanted - d + n) % n;
-      if (this.frames[b]) return b;
+    for (let d = 0; d <= (this.loops ? n / 2 : n); d++) {
+      const a = this.loops ? (this.wanted + d) % n : this.wanted + d;
+      if (a < n && this.frames[a]) return a;
+      const b = this.loops ? (this.wanted - d + n) % n : this.wanted - d;
+      if (b >= 0 && this.frames[b]) return b;
     }
     return -1;
   }

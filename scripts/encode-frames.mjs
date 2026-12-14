@@ -6,6 +6,8 @@
 //   assets-src/render/<flavour>/still.png      →  public/img/bottle-<flavour>.webp (lineup / hero stills)
 //                                                public/img/bottle-orange-solid.webp (front view, glass filled with cream)
 //   assets-src/render/orange-hd/still.png      →  public/img/bottle-orange-hd.webp (2× still for the zoom)
+//   assets-src/render/orange/toss_001…049.png  →  public/seq/toss/d_000….webp (the flight; square, glass
+//                                                filled with cream so it stays solid in the air)
 //
 // Every image is cropped to the same box: the union of the bottle's silhouette over all renders,
 // padded, and centred on the turn axis, so nothing is cut off and the bottle never shifts sideways.
@@ -32,6 +34,9 @@ const config = {
   avif: { quality: 55, effort: 6 },
   stillWidth: 500,
   hd: { quality: 80 }, // the 2× front still, shown only while the bottle is zoomed in
+  // The toss: square frames centred on the bottle's pivot. Smaller than the turn per bottle pixel:
+  // it is always moving fast. Rendered at --scale 60 of 1800 px square (render_all.py TOSS).
+  toss: { frames: 49, sizes: { d: 900, m: 560 }, turnSize: 1800 },
   fruitWidth: 360, // px: the largest fruit shows ~10 design units wide, so this covers 2x screens
   placeholderWidth: 24,
   budget: { frameKB: 45, sequenceMB: 4.5 },
@@ -46,7 +51,8 @@ const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath
 const manifest = { sequences: stillsOnly ? previous.sequences ?? {} : {} };
 
 const renders = `${root}assets-src/render`;
-const pngs = (id) => (existsSync(`${renders}/${id}`) ? readdirSync(`${renders}/${id}`).filter((f) => f.endsWith('.png')).map((f) => `${renders}/${id}/${f}`) : []);
+// Front-facing renders only (turn frames and stills): the toss tumbles, so it has its own box.
+const pngs = (id) => (existsSync(`${renders}/${id}`) ? readdirSync(`${renders}/${id}`).filter((f) => /^(turn_\d+|still)\.png$/.test(f)).map((f) => `${renders}/${id}/${f}`) : []);
 
 /** The shared crop box: union of every render's silhouette, padded, symmetric about the turn axis. */
 async function cropBox() {
@@ -160,36 +166,89 @@ for (const id of ['orange', 'mojito', 'grape']) {
 }
 manifest.stills = stills;
 
-// For the toss (features.ts): the bottle stays solid in mid-air instead of showing what it flies
-// over, so its glass is filled with cream.
-if (stills.orange) {
-  const cream = /--cream:\s*(#[0-9a-f]{6})/i.exec(readFileSync(`${root}src/styles/tokens.css`, 'utf8'))[1];
-  // Fill the glass with cream. The bottle is a lathe, so each pixel row of its silhouette is one
-  // span: everything between its outer edges becomes opaque; the edges keep their anti-aliasing.
-  const [cr, cg, cb] = [1, 3, 5].map((i) => parseInt(cream.slice(i, i + 2), 16));
-  const solidify = async (img) => {
-    const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const { width: w, height: h } = info;
-    const out = Buffer.alloc(data.length);
-    for (let y = 0; y < h; y++) {
-      let l = -1, r = -1;
-      for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > config.solid.edge) { if (l < 0) l = x; r = x; }
-      for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4;
-        const a0 = data[i + 3] / 255;
-        out[i] = Math.round(data[i] * a0 + cr * (1 - a0));
-        out[i + 1] = Math.round(data[i + 1] * a0 + cg * (1 - a0));
-        out[i + 2] = Math.round(data[i + 2] * a0 + cb * (1 - a0));
-        out[i + 3] = l >= 0 && x >= l && x <= r ? 255 : data[i + 3];
-      }
+// The toss (features.ts): the bottle tumbles through the air, solid, instead of showing what it
+// flies over: its glass is filled with cream. A pixel is inside the silhouette when it lies
+// between the outer edges of both its row and its column (the bottle is near-convex at any angle);
+// the edges keep their anti-aliasing.
+const cream = /--cream:\s*(#[0-9a-f]{6})/i.exec(readFileSync(`${root}src/styles/tokens.css`, 'utf8'))[1];
+const [cr, cg, cb] = [1, 3, 5].map((i) => parseInt(cream.slice(i, i + 2), 16));
+async function solidify(img) {
+  const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const edge = (x, y) => data[(y * w + x) * 4 + 3] > config.solid.edge;
+  const rows = Array.from({ length: h }, (_, y) => { let l = -1, r = -1; for (let x = 0; x < w; x++) if (edge(x, y)) { if (l < 0) l = x; r = x; } return [l, r]; });
+  const cols = Array.from({ length: w }, (_, x) => { let t = -1, b = -1; for (let y = 0; y < h; y++) if (edge(x, y)) { if (t < 0) t = y; b = y; } return [t, b]; });
+  const out = Buffer.alloc(data.length);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const a0 = data[i + 3] / 255;
+      const inside = rows[y][0] >= 0 && x >= rows[y][0] && x <= rows[y][1] && y >= cols[x][0] && y <= cols[x][1];
+      out[i] = Math.round(data[i] * a0 + cr * (1 - a0));
+      out[i + 1] = Math.round(data[i + 1] * a0 + cg * (1 - a0));
+      out[i + 2] = Math.round(data[i + 2] * a0 + cb * (1 - a0));
+      out[i + 3] = inside ? 255 : data[i + 3];
     }
-    return sharp(out, { raw: { width: w, height: h, channels: 4 } });
-  };
-  const solid = await (await solidify(cropped(`${renders}/orange/turn_001.png`))).webp(config.webp).toBuffer();
-  writeFileSync(`${root}public/img/bottle-orange-solid.webp`, solid);
-  stills.orange.solid = '/img/bottle-orange-solid.webp';
-  console.log(`solid still: ${kb(solid.length)} KB`);
+  }
+  return sharp(out, { raw: { width: w, height: h, channels: 4 } });
+}
 
+const tossFrames = existsSync(`${renders}/orange`) ? readdirSync(`${renders}/orange`).filter((f) => /^toss_\d+\.png$/.test(f)).sort() : [];
+if (stillsOnly) {
+  // keep the previous toss
+} else if (tossFrames.length < config.toss.frames) {
+  console.warn(`skip toss: ${tossFrames.length}/${config.toss.frames} frames rendered`);
+  if (previous.sequences?.toss) manifest.sequences.toss = previous.sequences.toss;
+} else {
+  const src = (f) => `${renders}/orange/${f}`;
+  const W = (await sharp(src(tossFrames[0])).metadata()).width;
+  const k = W / config.toss.turnSize; // toss px per turn-render px (same mm per pixel at 100%)
+  // Square box centred on the pivot (the image centre), large enough for every frame.
+  let half = 0;
+  for (const f of tossFrames) {
+    const { data } = await sharp(src(f)).extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (data[y * W + x] > config.crop.alpha) half = Math.max(half, Math.abs(x + 0.5 - W / 2), Math.abs(y + 0.5 - W / 2));
+  }
+  half = Math.min(W / 2, Math.ceil(half + config.crop.pad * k));
+  const box = { left: Math.round(W / 2 - half), top: Math.round(W / 2 - half), width: 2 * half, height: 2 * half };
+  const out = `${root}public/seq/toss`;
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  const totals = { webp: 0, avif: 0 };
+  let maxD = 0;
+  for (const [i, f] of tossFrames.entries()) {
+    const n = String(i).padStart(3, '0');
+    const solid = await (await solidify(sharp(src(f)).extract(box))).png().toBuffer();
+    for (const [key, w] of Object.entries(config.toss.sizes)) {
+      const base = sharp(solid).resize({ width: Math.min(w, box.width) });
+      const webp = await base.clone().webp(config.webp).toBuffer();
+      const avif = await base.clone().avif(config.avif).toBuffer();
+      writeFileSync(`${out}/${key}_${n}.webp`, webp);
+      writeFileSync(`${out}/${key}_${n}.avif`, avif);
+      if (key === 'd') { totals.webp += webp.length; totals.avif += avif.length; maxD = Math.max(maxD, Math.min(webp.length, avif.length)); }
+    }
+    process.stdout.write(`\rtoss ${i + 1}/${tossFrames.length}`);
+  }
+  console.log();
+  const useAvif = totals.avif < totals.webp;
+  if (!useAvif) for (const f of readdirSync(out)) if (f.endsWith('.avif')) rmSync(`${out}/${f}`);
+  const placeholder = await sharp(src(tossFrames[0])).extract(box).resize({ width: config.placeholderWidth }).webp({ quality: 40, alphaQuality: 50 }).toBuffer();
+  // Where the square sits on the bottle element (sized by the turn's crop box): the pivot is the
+  // turn render's centre (500, 900 of 1000×1800).
+  const side = box.width / k;
+  manifest.sequences.toss = {
+    count: tossFrames.length,
+    path: '/seq/toss/',
+    formats: useAvif ? ['avif', 'webp'] : ['webp'],
+    width: box.width,
+    height: box.height,
+    sizes: config.toss.sizes,
+    placeholder: `data:image/webp;base64,${placeholder.toString('base64')}`,
+    box: { cx: (500 - crop.left) / crop.width, cy: (900 - crop.top) / crop.height, side: side / crop.width },
+  };
+  const ref = useAvif ? totals.avif : totals.webp;
+  console.log(`toss: ${box.width}px box, shipping ${manifest.sequences.toss.formats.join(' + ')}, d ${kb(ref / tossFrames.length)} KB/frame (${(ref / 1048576).toFixed(2)} MB), largest ${kb(maxD)} KB`);
+  if (maxD / 1024 > config.budget.frameKB || ref / 1048576 > config.budget.sequenceMB) console.warn('⚠ toss is over budget');
 }
 
 // The double-resolution front still (render_all.py --still orange --scale 200): same crop, ×2.
