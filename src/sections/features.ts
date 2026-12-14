@@ -25,18 +25,25 @@ export const featuresConfig = {
     inRotate: 14, // deg, extra tilt while sliding in
   },
   bottle: {
-    // The flight from the hero slot, timed from the start of the stage (the hero starts to slide
-    // at 0): one end-over-end flip that zooms toward the viewer, then settles upright, centred.
+    // The toss from the hero slot, timed from the start of the stage (the hero starts to slide
+    // at 0): the bottle rises on an arc, flips end over end while tipping diagonally toward the
+    // viewer and spinning on its own axis, zooms in, then drops upright into the centre.
     flight: {
       at: 0.1,
-      out: 1.5, // hero slot → zoomed, mid-flip
-      in: 1.8, // zoomed → settled
+      out: 1.5, // hero slot → top of the arc, mid-flip
+      in: 1.8, // top of the arc → settled
       zoom: 1.55, // scale at mid-flip, relative to the settled size
-      midX: 0.25, // fraction of the hero offset still left at mid-flip
-      flip: 360, // deg, ends upright
+      midX: 0.25, // fraction of the hero offset still left at the top of the arc
+      lift: 14, // vh above the settled position at the top of the arc
+      flip: 360, // deg in the screen plane, ends upright
+      tip: 38, // deg of rotationX at mid-flip: the diagonal tumble toward the viewer
+      tipY: -22, // deg of rotationY at mid-flip
+      perspective: 1100, // px
+      spin: 1, // turns around its own axis (image sequence) while in the air
     },
     // Fake motion blur: a pre-blurred still fades in over the bottle at full speed.
     blur: { peak: 0.85, sharp: 0.45 }, // blurred layer / sharp canvas opacity at mid-flip
+    solidFade: 0.3, // the cream-filled backing (glass looks solid in the air) fades in/out this fast
     floatFade: 0.5, // the hero's idle float fades out over this long once the flight starts
     drift: 6, // design units (--u) toward the side opposite the card
   },
@@ -70,6 +77,7 @@ export function renderFeatures(): string {
     <div class="features__drift">
       <div class="shadow"></div>
       <div class="bottle__float">
+        ${bottleImage.solid ? `<img class="bottle__solid" src="${bottleImage.solid}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" decoding="async" />` : ''}
         ${
           turn
             ? `<canvas class="features__canvas" width="${bottleImage.width}" height="${bottleImage.height}" role="img" aria-label="A bottle of Jouci ${flavours.orange.name} turning"></canvas>`
@@ -127,18 +135,31 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   };
   const mid = f.at + f.out;
   const settled = mid + f.in;
+  gsap.set(bottle, { transformPerspective: f.perspective });
+  // The path: up the arc (decelerating), then down into place.
   tl.fromTo(
     bottle,
-    { x: () => from().x, y: () => from().y, scale: () => from().scale, rotation: () => from().rotation },
-    { x: () => from().x * f.midX, y: 0, scale: f.zoom, rotation: () => (from().rotation + f.flip) / 2, duration: f.out, ease: 'sine.in', immediateRender: true },
+    { x: () => from().x, y: () => from().y, scale: () => from().scale },
+    { x: () => from().x * f.midX, y: vh(-f.lift), scale: f.zoom, duration: f.out, ease: 'power1.out', immediateRender: true },
     f.at,
   )
-    .to(bottle, { x: 0, y: 0, scale: 1, rotation: f.flip, duration: f.in, ease: 'power2.out' }, mid)
+    .to(bottle, { x: 0, y: 0, scale: 1, duration: f.in, ease: 'power2.inOut' }, mid)
+    // The tumble: end over end in the screen plane, tipping diagonally toward the viewer.
+    .fromTo(
+      bottle,
+      { rotation: () => from().rotation, rotationX: 0, rotationY: 0 },
+      { rotation: () => (from().rotation + f.flip) / 2, rotationX: f.tip, rotationY: f.tipY, duration: f.out, ease: 'sine.in', immediateRender: true },
+      f.at,
+    )
+    .to(bottle, { rotation: f.flip, rotationX: 0, rotationY: 0, duration: f.in, ease: 'power2.out' }, mid)
     // Motion blur and shadow: blurred at full speed, the contact shadow only while grounded.
     .fromTo('.bottle__blur', { autoAlpha: 0 }, { autoAlpha: b.blur.peak, duration: f.out, ease: 'power2.in', immediateRender: true }, f.at)
     .to('.bottle__blur', { autoAlpha: 0, duration: f.in * 0.7, ease: 'power2.out' }, mid)
     .fromTo('.features__canvas', { autoAlpha: 1 }, { autoAlpha: b.blur.sharp, duration: f.out, ease: 'power2.in', immediateRender: true }, f.at)
     .to('.features__canvas', { autoAlpha: 1, duration: f.in * 0.7, ease: 'power2.out' }, mid)
+    // In the air the glass looks solid (a cream-filled copy behind the canvas), not see-through.
+    .fromTo('.bottle__solid', { autoAlpha: 0 }, { autoAlpha: 1, duration: b.solidFade, immediateRender: true }, f.at)
+    .to('.bottle__solid', { autoAlpha: 0, duration: b.solidFade }, settled - b.solidFade)
     .fromTo('.features__bottle .shadow', { autoAlpha: 1 }, { autoAlpha: 0, duration: f.out * 0.3, immediateRender: true }, f.at)
     .to('.features__bottle .shadow', { autoAlpha: 1, duration: f.in * 0.4 }, settled - f.in * 0.4);
 
@@ -160,8 +181,11 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   });
   const cardsEnd = at + k.first + (cards.length - 1) * k.gap + k.inDuration + k.hold + k.outDuration;
 
-  // The 360° turn runs from the moment the bottle settles until the last card leaves.
-  tl.fromTo(bottleTurn, { progress: 0 }, { progress: 1, duration: cardsEnd - settled, onUpdate: () => player?.setProgress(bottleTurn.progress) }, settled);
+  // The bottle spins on its own axis while in the air, then the 360° turn runs from the moment
+  // it settles until the last card leaves. Whole turns, so it always lands and ends facing front.
+  const turnTo = () => player?.setProgress(bottleTurn.progress);
+  tl.fromTo(bottleTurn, { progress: 0 }, { progress: f.spin, duration: f.out + f.in, ease: 'power1.inOut', onUpdate: turnTo, immediateRender: true }, f.at)
+    .to(bottleTurn, { progress: f.spin + 1, duration: cardsEnd - settled, onUpdate: turnTo }, settled);
 
   tl.fromTo('.features__note', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: c.note.duration }, at + c.note.in)
     .to('.features__note', { autoAlpha: 0, duration: c.note.duration }, at + c.note.out)

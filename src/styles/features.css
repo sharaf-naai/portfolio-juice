@@ -26,7 +26,9 @@
 .features__drift,
 .bottle__float { position: relative; }
 .features__canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / var(--bottle-h); position: relative; }
-/* Pre-blurred copy for the fly-in (features.ts fades it in). */
+/* The toss (features.ts): a cream-filled copy behind the canvas keeps the glass solid in mid-air,
+   and a pre-blurred copy over it stands in for motion blur. */
+.bottle__solid,
 .bottle__blur {
   position: absolute;
   inset: 0;
