@@ -65,16 +65,16 @@
   white-space: nowrap;
   transform: rotate(-6deg);
 }
-.lineup__item--mango .lineup__label { right: 70%; }
-.lineup__item--mint-lemon .lineup__label { left: 70%; }
-.lineup__item--mint-lemon .hand-arrow { transform: scaleX(-1); margin-left: auto; }
+.lineup__item--mojito .lineup__label { right: 70%; }
+.lineup__item--grape .lineup__label { left: 70%; }
+.lineup__item--grape .hand-arrow { transform: scaleX(-1); margin-left: auto; }
 
 .lineup__fruit { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .fruit { position: absolute; width: calc(var(--u) * 9); height: auto; }
 .fruit--orange { left: 8%; top: 12%; }
 .fruit--slice { left: 14%; bottom: 10%; width: calc(var(--u) * 7); transform: rotate(-20deg); }
-.fruit--mango { right: 12%; top: 26%; transform: rotate(25deg); }
-.fruit--lemon { right: 7%; bottom: 14%; width: calc(var(--u) * 10); }
+.fruit--grape { right: 12%; top: 26%; transform: rotate(25deg); }
+.fruit--lime { right: 7%; bottom: 14%; width: calc(var(--u) * 10); }
 
 @media (max-width: 767px) {
   .lineup { --u: 1.9vw; }
@@ -83,8 +83,8 @@
   .lineup__bottle { width: 30vw; }
   .is-side .lineup__bottle { width: calc(30vw * 0.78); }
   .lineup__label { font-size: 16px; }
-  .fruit--mango, .fruit--slice { display: none; }
+  .fruit--grape, .fruit--slice { display: none; }
   .fruit { width: 18vw; }
   .fruit--orange { left: 4%; top: auto; bottom: 36%; }
-  .fruit--lemon { right: 4%; bottom: 40%; }
+  .fruit--lime { right: 4%; bottom: 40%; }
 }

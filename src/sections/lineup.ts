@@ -22,8 +22,8 @@ export const lineupConfig = {
 const fruit = [
   { id: 'orange', src: '/img/placeholder/fruit-orange.svg', depth: 0.6, side: -1 },
   { id: 'slice', src: '/img/placeholder/fruit-slice.svg', depth: 1, side: -1 },
-  { id: 'mango', src: '/img/placeholder/fruit-mango.svg', depth: 0.8, side: 1 },
-  { id: 'lemon', src: '/img/placeholder/fruit-lemon.svg', depth: 1.2, side: 1 },
+  { id: 'grape', src: '/img/placeholder/fruit-grape.svg', depth: 0.8, side: 1 },
+  { id: 'lime', src: '/img/placeholder/fruit-lime.svg', depth: 1.2, side: 1 },
 ];
 
 export function renderLineup(): string {

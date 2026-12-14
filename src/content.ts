@@ -1,6 +1,6 @@
 // Single source of truth for all copy, stats and flavour data.
 
-export type FlavourId = 'orange' | 'mango' | 'mint-lemon';
+export type FlavourId = 'orange' | 'mojito' | 'grape';
 
 export interface Flavour {
   id: FlavourId;
@@ -17,17 +17,18 @@ export const flavours: Record<FlavourId, Flavour> = {
     name: 'Orange',
     still: '/img/placeholder/bottle-orange.png',
   },
-  mango: {
-    id: 'mango',
-    name: 'Mango',
-    label: 'Mango Sun',
-    still: '/img/placeholder/bottle-mango.png',
-  },
-  'mint-lemon': {
-    id: 'mint-lemon',
-    name: 'Mint Lemon',
-    label: 'Mint Lemon',
+  // Side-bottle placeholders are the old flavours' art until the Blender lineup stills replace them.
+  mojito: {
+    id: 'mojito',
+    name: 'Mojito',
+    label: 'Mojito',
     still: '/img/placeholder/bottle-mint-lemon.png',
+  },
+  grape: {
+    id: 'grape',
+    name: 'Grape',
+    label: 'Grape',
+    still: '/img/placeholder/bottle-mango.png',
   },
 };
 
@@ -75,6 +76,6 @@ export const content = {
   lineup: {
     headline: ['Squeezed, just the', 'way you like it.'],
     sub: 'What’s your flavour?',
-    order: ['mango', 'orange', 'mint-lemon'] as FlavourId[],
+    order: ['mojito', 'orange', 'grape'] as FlavourId[],
   },
 } as const;
