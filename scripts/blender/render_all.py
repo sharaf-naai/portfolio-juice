@@ -4,10 +4,12 @@
   blender -b -P scripts/blender/render_all.py -- --still orange     # one front still (test / approval)
   blender -b -P scripts/blender/render_all.py -- --turn orange      # the 96-frame turn only
   blender -b -P scripts/blender/render_all.py -- --lineup           # front stills for mojito + grape
+  blender -b -P scripts/blender/render_all.py -- --fruit all        # fruit cutouts (or one: orange, slice, grape, lime)
 
 Options: --samples N (default 128), --scale P (resolution %, default 100),
          --frames a-b (subset of the turn, 1-based), --angle DEG (still at an angle), --out DIR.
-Output: assets-src/render/<flavour>/turn_001.png … turn_096.png, and still.png.
+Output: assets-src/render/<flavour>/turn_001.png … turn_096.png, and still.png;
+        assets-src/render/fruit/<id>.png.
 """
 import argparse
 import math
@@ -32,6 +34,7 @@ def parse():
     ap.add_argument('--still')
     ap.add_argument('--turn')
     ap.add_argument('--lineup', action='store_true')
+    ap.add_argument('--fruit')
     ap.add_argument('--samples', type=int)
     ap.add_argument('--scale', type=int, default=100)
     ap.add_argument('--frames')
@@ -98,6 +101,27 @@ def _fcurves(ob):
     return out
 
 
+FRUIT_SIZE = 900  # px, square
+
+
+def render_fruit(fruit_id, args):
+    import fruit
+    clear_scene()
+    fruit.build(fruit_id)
+    studio.setup(args.samples, args.scale)
+    fruit.soften_lights()
+    s = bpy.context.scene
+    s.render.resolution_x = s.render.resolution_y = FRUIT_SIZE
+    fruit.frame()
+    d = args.out or os.path.join(RENDER, 'fruit')
+    os.makedirs(d, exist_ok=True)
+    if args.blend:
+        bpy.ops.wm.save_as_mainfile(filepath=args.blend)
+    s.render.filepath = os.path.join(d, f'{fruit_id}.png')
+    bpy.ops.render.render(write_still=True)
+    print('[render] fruit done', fruit_id)
+
+
 def main():
     args = parse()
     if args.still:
@@ -107,6 +131,10 @@ def main():
     elif args.lineup:
         for f in FLAVOURS[1:]:
             render_still(f, args)
+    elif args.fruit:
+        import fruit
+        for f in fruit.FRUIT if args.fruit == 'all' else [args.fruit]:
+            render_fruit(f, args)
     else:
         render_turn('orange', args)
         for f in FLAVOURS[1:]:
