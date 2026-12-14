@@ -90,7 +90,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     background: none;
   }
   .show > .features { pointer-events: none; }
-  .show > .hero { background: var(--pulp); z-index: 6; }
+  /* The shadow keeps pulp under the hero as it drifts up, so no cream shows before the juice covers it. */
+  .show > .hero { background: var(--pulp); box-shadow: 0 30vh 0 var(--pulp); z-index: 6; }
   .show > .wave { z-index: 7; pointer-events: none; background: none; }
   .show > .squeeze { z-index: 5; pointer-events: none; } /* behind the travelling bottle (8) */
   /* The travelling bottle flies over the hero and the juice wave; cards and notes still overlap it. */
