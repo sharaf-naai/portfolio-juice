@@ -85,11 +85,6 @@ let player: SequencePlayer | undefined;
 /** The encoded turn, if `npm run frames` has produced it. Until then the bottle is a still image. */
 const turn = (sequences.sequences as Record<string, SequenceInfo>).orange;
 
-/** Turns the features bottle (0..1 = one full turn). Used by the phone choreography. */
-export function turnBottle(p: number): void {
-  player?.setProgress(p);
-}
-
 /** Starts the bottle's image-sequence player. Call once; it outlives choreography rebuilds. */
 export function mountBottle(reduced = false): SequencePlayer | undefined {
   const canvas = document.querySelector<HTMLCanvasElement>('.features__canvas');
