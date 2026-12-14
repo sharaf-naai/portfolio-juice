@@ -16,6 +16,7 @@
   line-height: 0.98;
   letter-spacing: -0.045em;
   color: var(--ink);
+  z-index: 1; /* passes behind the bottle as it rises */
 }
 .lineup__headline span { display: block; }
 .lineup__sub {
@@ -28,7 +29,9 @@
   line-height: 1;
   letter-spacing: -0.045em;
   color: var(--peel);
+  z-index: 1;
 }
+.lineup__sub .w { display: inline-block; }
 
 .lineup__bottles {
   position: absolute;
@@ -38,6 +41,7 @@
   display: flex;
   align-items: flex-end;
   gap: calc(var(--u) * 0.4);
+  z-index: 3;
 }
 .lineup__item { position: relative; }
 .lineup__bottle {
@@ -65,7 +69,7 @@
 .lineup__item--mint-lemon .lineup__label { left: 70%; }
 .lineup__item--mint-lemon .hand-arrow { transform: scaleX(-1); margin-left: auto; }
 
-.lineup__fruit { position: absolute; inset: 0; pointer-events: none; }
+.lineup__fruit { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .fruit { position: absolute; width: calc(var(--u) * 9); height: auto; }
 .fruit--orange { left: 8%; top: 12%; }
 .fruit--slice { left: 14%; bottom: 10%; width: calc(var(--u) * 7); transform: rotate(-20deg); }

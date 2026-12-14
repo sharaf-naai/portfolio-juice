@@ -52,7 +52,7 @@
   bottom: -2%;
   height: 7%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(58, 26, 18, 0.28), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 28%, transparent), transparent);
 }
 
 .hero__note {
@@ -78,7 +78,7 @@
   display: grid;
   place-content: center;
   text-align: center;
-  box-shadow: 0 6px 18px rgba(58, 26, 18, 0.08);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 /* sit on the left arc of the ring */
 .stat--0 { left: 16%;  top: 21%; }
@@ -102,7 +102,7 @@
 .hero__copy {
   position: absolute;
   left: calc(50% + var(--u) * 4);
-  top: calc(var(--u) * 15.5);
+  top: calc(var(--u) * 21);
   width: calc(var(--u) * 26);
   z-index: 2;
 }
@@ -125,7 +125,7 @@
 .pill--cream { background: var(--cream); color: var(--ink); }
 .pill--cream .arrow { background: var(--ink); color: var(--cream); }
 .pill--ghost {
-  background: rgba(251, 239, 230, 0.45);
+  background: color-mix(in srgb, var(--cream) 45%, transparent);
   padding: 0.6em 1.1em;
   font-weight: 600;
 }

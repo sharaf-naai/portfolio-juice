@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import { content, flavours } from '../content';
 import { arrowCurly, arrowRight, social, wordmark } from '../icons';
 
@@ -5,7 +6,41 @@ import { arrowCurly, arrowRight, social, wordmark } from '../icons';
 export const heroConfig = {
   bottleTilt: 15, // deg, clockwise like the reference
   float: { y: 6, rotate: 1, duration: 3.2 },
+  intro: {
+    statStagger: 0.12,
+    statDuration: 0.7,
+    copyY: 30, // px
+    copyDuration: 0.8,
+  },
 };
+
+/** Gentle idle float. Returned paused: the intro scene plays it only while the hero is on screen. */
+export function heroIdle(): gsap.core.Tween {
+  const f = heroConfig.float;
+  gsap.set('.hero__bottle img', { y: -f.y, rotation: -f.rotate });
+  return gsap.to('.hero__bottle img', {
+    y: f.y,
+    rotation: f.rotate,
+    duration: f.duration,
+    ease: 'sine.inOut',
+    yoyo: true,
+    repeat: -1,
+    paused: true,
+  });
+}
+
+/** Hero content reveal (not scroll-driven). Phase 5's loader will play this as it hands over. */
+export function heroIntro(): gsap.core.Timeline {
+  const c = heroConfig.intro;
+  return gsap
+    .timeline({ paused: true, defaults: { ease: 'power3.out' } })
+    .from('.hero__copy > *', { y: c.copyY, autoAlpha: 0, duration: c.copyDuration, stagger: 0.08, clearProps: 'transform' }, 0)
+    .from('.hero__stage', { autoAlpha: 0, scale: 0.94, duration: c.copyDuration }, 0)
+    .from('.hero__ring', { autoAlpha: 0, rotation: -40, duration: 1.1 }, 0)
+    .from('.stat', { scale: 0.4, autoAlpha: 0, duration: c.statDuration, stagger: c.statStagger, ease: 'back.out(2)' }, 0.25)
+    .from('.hero__note', { autoAlpha: 0, y: 10, duration: 0.6 }, 0.6)
+    .from('.hero__bar', { autoAlpha: 0, y: 16, duration: 0.6 }, 0.4);
+}
 
 export function renderHero(): string {
   const h = content.hero;

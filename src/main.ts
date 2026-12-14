@@ -11,10 +11,108 @@ import './styles/band.css';
 import './styles/features.css';
 import './styles/lineup.css';
 
-import { renderHero } from './sections/hero';
-import { renderBand } from './sections/band';
-import { renderFeatures } from './sections/features';
-import { renderLineup } from './sections/lineup';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 
+import { renderHero, heroIntro, heroIdle } from './sections/hero';
+import { renderBand, addIntro, bandConfig } from './sections/band';
+import { renderFeatures, addFeatures } from './sections/features';
+import { renderLineup, lineupIdle } from './sections/lineup';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/** Global motion settings. Section timings live in each section's config. */
+const motionConfig = {
+  lenis: { lerp: 0.1, wheelMultiplier: 1 },
+  resizeDebounce: 200, // ms
+  scrollPerUnit: 0.55, // viewport heights of scroll per timeline unit: sets the overall pace
+  scrub: 0.8,
+  /** Scroll choreography runs only here. Mobile and reduced motion come in phase 6. */
+  choreography: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+};
+
+// Every scene is stacked in one pinned layer and choreographed on one timeline.
 const app = document.getElementById('app')!;
-app.innerHTML = renderHero() + renderBand() + renderFeatures() + renderLineup();
+app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderLineup()}</div>`;
+
+// --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
+const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((t) => lenis.raf(t * 1000));
+gsap.ticker.lagSmoothing(0);
+
+// We refresh on resize ourselves (debounced, below), so ScrollTrigger doesn't also do it.
+ScrollTrigger.config({ autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load' });
+
+// --- Choreography. Everything created inside build() is reverted by mm.revert().
+let mm: gsap.MatchMedia;
+let show: ScrollTrigger | undefined;
+
+function build() {
+  mm = gsap.matchMedia();
+  mm.add(motionConfig.choreography, () => {
+    const heroFloat = heroIdle();
+    const fruitIdle = lineupIdle();
+    let lineupAt = Infinity;
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: '#show',
+        start: 'top top',
+        end: () => `+=${tl.duration() * motionConfig.scrollPerUnit * window.innerHeight}`,
+        pin: true,
+        scrub: motionConfig.scrub,
+        invalidateOnRefresh: true,
+        // Idle loops only run while their scene is on screen.
+        onUpdate: () => {
+          const t = tl.time();
+          toggle(heroFloat, t < bandConfig.hero.duration);
+          fruitIdle.forEach((a) => toggle(a, t > lineupAt));
+        },
+      },
+    });
+
+    addFeatures(tl, addIntro(tl));
+    lineupAt = tl.labels.lineup;
+    heroFloat.play();
+    show = tl.scrollTrigger;
+    return () => (show = undefined);
+  });
+}
+
+function toggle(a: gsap.core.Animation, on: boolean) {
+  if (on === a.paused()) a.paused(!on);
+}
+
+build();
+heroIntro().play();
+document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+let lastWidth = window.innerWidth;
+let resizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(() => {
+    // Height-only changes are mobile URL bars: ignore them.
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    mm.revert();
+    ScrollTrigger.getAll().forEach((st) => st.kill());
+    build();
+    ScrollTrigger.refresh();
+  }, motionConfig.resizeDebounce);
+});
+
+// --- In-page links. Targets inside a pinned stage map to timeline labels, not element offsets.
+const anchorLabels: Record<string, string> = { features: 'features', lineup: 'lineup' };
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+  if (!a) return;
+  const id = a.getAttribute('href')!.slice(1);
+  const label = anchorLabels[id];
+  e.preventDefault();
+  if (show && label) lenis.scrollTo(show.labelToScroll(label));
+  else lenis.scrollTo(`#${id}`);
+});

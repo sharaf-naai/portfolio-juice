@@ -72,3 +72,23 @@ ul { margin: 0; padding: 0; list-style: none; }
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* One pinned layer (desktop): every scene is stacked in #show and choreographed on one
+   timeline, so the bottle can travel through them. Mobile keeps the stacked flow until phase 6. */
+@media (min-width: 768px) {
+  .show {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+    background: var(--cream);
+  }
+  .show > .scene {
+    position: absolute;
+    inset: 0;
+    background: none;
+  }
+  .show > .features { pointer-events: none; }
+  .show > .hero { background: var(--pulp); z-index: 6; }
+  .show > .band { z-index: 7; pointer-events: none; }
+}

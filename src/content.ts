@@ -7,7 +7,6 @@ export interface Flavour {
   name: string;
   /** Handwritten label in the lineup (side bottles only). */
   label?: string;
-  liquid: string;
   /** Lineup still (placeholder until the Blender renders exist). */
   still: string;
 }
@@ -16,21 +15,18 @@ export const flavours: Record<FlavourId, Flavour> = {
   orange: {
     id: 'orange',
     name: 'Orange',
-    liquid: '#F08A24',
     still: '/img/placeholder/bottle-orange.png',
   },
   mango: {
     id: 'mango',
     name: 'Mango',
     label: 'Mango Sun',
-    liquid: '#F6B33D',
     still: '/img/placeholder/bottle-mango.png',
   },
   'mint-lemon': {
     id: 'mint-lemon',
     name: 'Mint Lemon',
     label: 'Mint Lemon',
-    liquid: '#C9DD6A',
     still: '/img/placeholder/bottle-mint-lemon.png',
   },
 };

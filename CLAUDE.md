@@ -78,7 +78,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 
 ### 1. Hero (pulp background)
 - Huge `jouci` wordmark across the top.
-- **Left:** the bottle, tilted about −15°, slightly overlapping a large thin white ring that is open on the right like a "C". There's a gentle idle float (y ±6px, rotation ±1°).
+- **Left:** the bottle, tilted about 15° clockwise (neck to the upper right, as in the reference), slightly overlapping a large thin white ring that is open on the right like a "C". There's a gentle idle float (y ±6px, rotation ±1°).
 - **Along the ring:** three cream circular stat bubbles, staggered in, e.g. `100% fruit`, `0g added sugar`, `4 oranges per bottle`. Above them, a handwritten note with a curly arrow: "Real fruit. Real good."
 - **Right:** a three-line uppercase condensed headline (e.g. `SQUEEZED / NOT / STIRRED`), one short body line, and a small pill CTA "Order now" with an arrow.
 - **Bottom bar:** three round social icons on the left, nav pills in the middle (Ingredients · Benefits · Reviews), and an "Shop all" pill with an arrow on the right.
