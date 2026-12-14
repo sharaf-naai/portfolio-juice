@@ -45,7 +45,9 @@ export function heroIntro(): gsap.core.Timeline {
   const c = heroConfig.intro;
   return gsap
     .timeline({ paused: true, defaults: { ease: 'power3.out' } })
-    .from('.hero__copy > *', { y: c.copyY, autoAlpha: 0, duration: c.copyDuration, stagger: 0.08, clearProps: 'transform' }, 0)
+    // The headline only slides: it stays painted under the loader, so it counts as the first big paint (LCP).
+    .from('.hero__headline', { y: c.copyY, duration: c.copyDuration, clearProps: 'transform' }, 0)
+    .from('.hero__copy > :not(.hero__headline)', { y: c.copyY, autoAlpha: 0, duration: c.copyDuration, stagger: 0.08, clearProps: 'transform' }, 0.08)
     .from('.hero__stage', { autoAlpha: 0, scale: 0.94, duration: c.copyDuration }, 0)
     .from('.features__drift', { autoAlpha: 0, scale: 0.94, duration: c.copyDuration }, 0)
     .from('.hero__ring', { autoAlpha: 0, rotation: -40, duration: 1.1 }, 0)

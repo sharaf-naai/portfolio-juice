@@ -21,18 +21,18 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
-import { renderHero, heroIntro, heroIdle } from './sections/hero';
-import { renderWave, addIntro } from './sections/wave';
-import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sections/features';
+import { heroIntro, heroIdle } from './sections/hero';
+import { addIntro } from './sections/wave';
+import { addFeatures, mountBottle, featuresConfig } from './sections/features';
 import { bottleImage } from './content';
-import { renderLineup, lineupIdle, bindLineup, bindLineupSlider, deselectLineup } from './sections/lineup';
-import { renderSqueeze } from './sections/squeeze';
-import { renderBenefits, addBenefits } from './sections/benefits';
-import { renderReviews, addReviews, bindReviews } from './sections/reviews';
-import { renderFinale, addFinale } from './sections/finale';
+import { lineupIdle, bindLineup, bindLineupSlider, deselectLineup } from './sections/lineup';
+import { addBenefits } from './sections/benefits';
+import { addReviews, bindReviews } from './sections/reviews';
+import { addFinale } from './sections/finale';
 import { addMobile } from './sections/mobile';
-import { renderLoader, playLoader, loaderConfig } from './sections/loader';
-import { renderShop, bindShop } from './sections/shop';
+import { playLoader, loaderConfig } from './sections/loader';
+import { bindShop } from './sections/shop';
+import { renderPage } from './page';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,9 +53,9 @@ const motionConfig = {
 // Every bottle image shares one crop: CSS sizes bottles from its aspect ratio.
 document.documentElement.style.setProperty('--bottle-h', String(bottleImage.height / bottleImage.width));
 
-// Every scene is stacked in one pinned layer and choreographed on one timeline.
+// The production build ships the markup in index.html (scripts/prerender.mjs); dev renders it here.
 const app = document.getElementById('app')!;
-app.innerHTML = `<div class="show" id="show">${renderHero()}${renderWave()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderBenefits()}${renderReviews()}${renderFinale()}${renderShop()}${renderLoader()}`;
+if (!app.firstElementChild) app.innerHTML = renderPage();
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
 // Reduced motion: native, unsmoothed scrolling and instant jumps.

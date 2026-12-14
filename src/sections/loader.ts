@@ -37,6 +37,7 @@ export function playLoader(ready: Promise<unknown>, onHandoff: () => void): Prom
   const strokes = gsap.utils.toArray<SVGGeometryElement>(mark.querySelectorAll('.wm-l > :not(.wm-dot)'));
 
   gsap.set(heroMark, { autoAlpha: 0 });
+  loader.classList.add('is-live');
   strokes.forEach((s) => {
     const len = s.getTotalLength();
     gsap.set(s, { strokeDasharray: len, strokeDashoffset: len });

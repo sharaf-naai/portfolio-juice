@@ -24,7 +24,7 @@ brew install --cask blender     # used headless from scripts; no Blender skills 
 ### Commands
 ```bash
 npm run dev          # local dev server
-npm run build        # production build -> dist/
+npm run build        # production build -> dist/, then scripts/prerender.mjs writes the page markup (src/page.ts) and the CSS into dist/index.html
 npm run preview      # serve the build
 npm run render       # blender -b -P scripts/blender/render_all.py  (renders bottles + fruit)
 npm run frames       # scripts/encode-frames.mjs: PNG -> WebP/AVIF at desktop + mobile sizes

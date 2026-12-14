@@ -33,6 +33,15 @@ const fruit = [
   { id: 'lime', depth: 1.2, side: 1 },
 ].map((f) => ({ ...f, ...cutouts[f.id] }));
 
+/** Phones show the bottles small: offer the front frame of the small turn as a lighter source. */
+function small(id: string): string {
+  const info = (sequences.sequences as Record<string, SequenceInfo>)[id];
+  const size = info?.sizes.s ? 's' : info?.sizes.m ? 'm' : '';
+  if (!info || !size) return '';
+  const w = info.sizes[size as 's' | 'm']!;
+  return `srcset="/seq/${id}/${size}_000.webp ${w}w, ${flavours[id as 'orange'].still} ${sequences.stills.orange.width}w" sizes="(max-width: 767px) 28vw, 11vw"`;
+}
+
 export function renderLineup(): string {
   const l = content.lineup;
   return `
@@ -62,7 +71,7 @@ export function renderLineup(): string {
           <p class="lineup__card-per">${l.card.per}</p>
         </div>
         <button class="lineup__bottle" type="button" aria-label="${fl.name}" aria-pressed="false" aria-describedby="card-${id}">
-          <img src="${fl.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />
+          <img src="${fl.still}" ${small(id)} width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />
           <canvas class="lineup__spin" width="${bottleImage.width}" height="${bottleImage.height}" aria-hidden="true"></canvas>
         </button>
       </li>`;

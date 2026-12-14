@@ -20,6 +20,8 @@
   place-items: center;
 }
 .loader__wordmark { color: var(--ink); will-change: transform; }
+/* Prerendered: until the loader plays (loader.ts adds .is-live) only the dot shows. */
+.loader:not(.is-live) .loader__wordmark { visibility: hidden; }
 .loader__dot {
   position: absolute;
   left: 50%;
