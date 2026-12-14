@@ -29,6 +29,8 @@ export interface PlayerOptions {
   size?: FrameSize;
   /** Load nothing (not even frame 0) until start() is called. */
   lazy?: boolean;
+  /** Only ever load and show frame 0 (prefers-reduced-motion: a single bottle frame). */
+  still?: boolean;
   /** false for a one-way sequence (the toss): progress 0..1 maps to first..last frame, no wrap. */
   loop?: boolean;
 }
@@ -106,6 +108,10 @@ export class SequencePlayer {
     this.ro.observe(canvas);
 
     if (options.lazy) return;
+    if (options.still) {
+      this.load([0]);
+      return;
+    }
     // Frame 0 is eager; the rest waits until the bottle is (nearly) on screen.
     this.load([0]);
     this.io = new IntersectionObserver(

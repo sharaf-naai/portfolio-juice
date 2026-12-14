@@ -58,6 +58,19 @@ export function playLoader(ready: Promise<unknown>, onHandoff: () => void): Prom
     .to(strokes, { strokeDashoffset: 0, duration: c.letters.draw, stagger: c.letters.stagger, ease: 'power2.out' }, c.letters.at)
     .from(mark.querySelectorAll('.wm-dot'), { scale: 0, transformOrigin: '50% 50%', duration: c.dots.duration, stagger: 0.1, ease: 'back.out(4)' }, c.letters.at + c.dots.at);
 
+  // Reduced motion: the wordmark just appears, then the loader fades away (no drawing, no flight).
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    intro.progress(1).kill();
+    return Promise.race([ready, new Promise((r) => setTimeout(r, c.timeout * 1000))]).then(
+      () =>
+        new Promise<void>((done) => {
+          onHandoff();
+          gsap.set(heroMark, { autoAlpha: 1 });
+          gsap.to(loader, { autoAlpha: 0, duration: c.handoff.fade, onComplete: () => (loader.remove(), done()) });
+        }),
+    );
+  }
+
   const timeout = new Promise((r) => setTimeout(r, c.timeout * 1000));
   const drawn = new Promise((r) => intro.eventCallback('onComplete', r));
 

@@ -30,6 +30,7 @@ import { renderSqueeze } from './sections/squeeze';
 import { renderBenefits, addBenefits } from './sections/benefits';
 import { renderReviews, addReviews, bindReviews } from './sections/reviews';
 import { renderFinale, addFinale } from './sections/finale';
+import { addMobile } from './sections/mobile';
 import { renderLoader, playLoader, loaderConfig } from './sections/loader';
 import { renderShop, bindShop } from './sections/shop';
 
@@ -41,8 +42,12 @@ const motionConfig = {
   resizeDebounce: 200, // ms
   scrollPerUnit: 0.55, // viewport heights of scroll per timeline unit: sets the overall pace
   scrub: 0.8,
-  /** Scroll choreography runs only here. Mobile and reduced motion come in phase 6. */
+  /** The full pinned choreography (one stage, the travelling bottle) runs only here. */
   choreography: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+  /** Phones: a lighter, stacked choreography (mobile.ts). */
+  phone: '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
+  /** No scrub, no flying: sections cross-fade in (base.css) and the bottle shows one frame. */
+  reduced: '(prefers-reduced-motion: reduce)',
 };
 
 // Every bottle image shares one crop: CSS sizes bottles from its aspect ratio.
@@ -53,7 +58,8 @@ const app = document.getElementById('app')!;
 app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderBenefits()}${renderReviews()}${renderFinale()}${renderShop()}${renderLoader()}`;
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
-const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false });
+// Reduced motion: native, unsmoothed scrolling and instant jumps.
+const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false, smoothWheel: !window.matchMedia(motionConfig.reduced).matches });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
@@ -114,12 +120,23 @@ function build() {
   });
 }
 
+function buildPhone() {
+  mm.add(motionConfig.phone, () => {
+    addMobile();
+    addBenefits();
+    addReviews();
+    addFinale();
+  });
+}
+
 function toggle(a: gsap.core.Animation, on: boolean) {
   if (on === a.paused()) a.paused(!on);
 }
 
-const player = mountBottle(window.matchMedia(motionConfig.choreography).matches);
+const reduced = window.matchMedia(motionConfig.reduced).matches;
+const player = mountBottle(window.matchMedia(motionConfig.choreography).matches, reduced);
 build();
+buildPhone();
 bindLineup();
 bindReviews();
 bindShop({ onOpen: () => lenis.stop(), onClose: () => lenis.start() });
@@ -146,6 +163,7 @@ window.addEventListener('resize', () => {
     mm.revert();
     ScrollTrigger.getAll().forEach((st) => st.kill());
     build();
+    buildPhone();
     ScrollTrigger.refresh();
   }, motionConfig.resizeDebounce);
 });
@@ -158,6 +176,16 @@ document.addEventListener('click', (e) => {
   const id = a.getAttribute('href')!.slice(1);
   const label = anchorLabels[id];
   e.preventDefault();
-  if (show && label) lenis.scrollTo(show.labelToScroll(label));
-  else lenis.scrollTo(`#${id}`);
+  const immediate = window.matchMedia(motionConfig.reduced).matches;
+  if (show && label) lenis.scrollTo(show.labelToScroll(label), { immediate });
+  else lenis.scrollTo(`#${id}`, { immediate });
 });
+
+// Reduced motion: each section cross-fades in as it arrives (base.css).
+if (reduced) {
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add('is-in'), io.unobserve(e.target))),
+    { rootMargin: '0px 0px -10% 0px' },
+  );
+  document.querySelectorAll('.scene, .benefits, .reviews, .finale').forEach((el) => io.observe(el));
+}

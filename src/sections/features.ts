@@ -60,15 +60,22 @@ const turn = seqs.orange;
 /** The encoded toss (square frames centred on the bottle's pivot), if rendered. */
 const toss = seqs.toss as TossInfo | undefined;
 
+/** Turns the features bottle (0..1 = one full turn). Used by the phone choreography. */
+export function turnBottle(p: number): void {
+  player?.setProgress(p);
+}
+
 /**
  * Starts the bottle's image-sequence players. Call once; they outlive choreography rebuilds.
  * `motion`: the scroll choreography runs (the toss plays only there). Returns the player the
  * loader should wait for: the toss, which plays first, where it runs; otherwise the turn.
  */
-export function mountBottle(motion: boolean): SequencePlayer | undefined {
+export function mountBottle(motion: boolean, reduced = false): SequencePlayer | undefined {
   const canvas = document.querySelector<HTMLCanvasElement>('.features__canvas');
   if (!turn || !canvas) return undefined;
-  player = new SequencePlayer(canvas, turn, document.getElementById('features')!);
+  // Reduced motion: one bottle frame, and nothing else downloads.
+  player = new SequencePlayer(canvas, turn, document.getElementById('features')!, { still: reduced });
+  if (reduced) return player;
   // The double-resolution still for the zoom (squeeze.ts) waits until the turn has loaded.
   const hd = document.querySelector<HTMLImageElement>('.bottle__hd');
   if (hd) player.ready(1).then(() => (hd.src = hd.dataset.src!));

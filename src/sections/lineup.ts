@@ -78,6 +78,7 @@ function spin(item: HTMLElement) {
   const id = item.dataset.flavour!;
   const info = (sequences.sequences as Record<string, SequenceInfo>)[id];
   if (!info) return; // not rendered yet: the still just lifts
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // the card still pops
   let s = spinners[id];
   if (!s) {
     const canvas = item.querySelector<HTMLCanvasElement>('.lineup__spin')!;
