@@ -104,7 +104,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 - Then it **zooms out** and lands in the lineup.
 
 ### 5. Flavour lineup: ingredients (changed by Sharaf, sub-phase 5c)
-- Title "Nothing to hide." with a handwritten hint. Hover (desktop) or tap a bottle: it lifts, spins once and an ingredient card pops up (ingredients, kcal, vitamin C).
+- Title "Nothing to hide." with a handwritten hint. Hover (desktop) or tap a bottle: it lifts, spins once and an ingredient card pops up (ingredients, kcal, vitamin C). While a bottle is selected the scene's background washes to a creamy version of its flavour (peach, pistachio, lilac; `--cream-<flavour>` in tokens.css).
 - "What's your flavour?" moves to the finale (5g).
 - The hero bottle scales down and drops into the middle of a lineup. Mojito (left) and Grape (right) rise in from below to flank it, both slightly smaller.
 - A second headline line in `--peel` fades in: `What's your flavour?`

@@ -6,6 +6,17 @@
   height: 100svh;
   text-align: center;
 }
+/* Creamy flavour wash behind the scene while a bottle is selected. Only opacity animates. */
+.lineup__tints,
+.lineup__tint { position: absolute; inset: 0; pointer-events: none; }
+.lineup__tint { opacity: 0; transition: opacity 0.5s ease; }
+.lineup__tint--orange { background: var(--cream-orange); }
+.lineup__tint--mojito { background: var(--cream-mojito); }
+.lineup__tint--grape { background: var(--cream-grape); }
+.lineup[data-tint='orange'] .lineup__tint--orange,
+.lineup[data-tint='mojito'] .lineup__tint--mojito,
+.lineup[data-tint='grape'] .lineup__tint--grape { opacity: 1; }
+
 .lineup__title {
   position: absolute;
   left: 0;

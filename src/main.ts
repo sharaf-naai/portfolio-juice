@@ -23,7 +23,7 @@ import { renderHero, heroIntro, heroIdle } from './sections/hero';
 import { renderBand, addIntro } from './sections/band';
 import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sections/features';
 import { bottleImage } from './content';
-import { renderLineup, lineupIdle, bindLineup } from './sections/lineup';
+import { renderLineup, lineupIdle, bindLineup, deselectLineup } from './sections/lineup';
 import { renderSqueeze } from './sections/squeeze';
 import { renderBenefits, addBenefits } from './sections/benefits';
 import { renderLoader, playLoader, loaderConfig } from './sections/loader';
@@ -81,13 +81,16 @@ function build() {
         scrub: motionConfig.scrub,
         invalidateOnRefresh: true,
         // Idle loops only run while their scene is on screen.
-        onUpdate: () => {
+        onUpdate: (self) => {
           const t = tl.time();
           const { flight, floatFade } = featuresConfig.bottle;
           const float = gsap.utils.clamp(0, 1, 1 - (t - flight.at) / floatFade);
           toggle(heroFloat.tween, float > 0);
           heroFloat.fade(float);
           fruitIdle.forEach((a) => toggle(a, t > lineupAt));
+          // The wash belongs to the lineup only. Scroll position, not the (lagging, scrubbed) time,
+          // so a big jump back still clears it.
+          if (self.progress * tl.duration() < lineupAt) deselectLineup();
         },
       },
     });

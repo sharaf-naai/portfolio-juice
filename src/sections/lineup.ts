@@ -35,6 +35,7 @@ export function renderLineup(): string {
   const l = content.lineup;
   return `
 <section class="scene lineup" id="lineup" aria-label="Ingredients">
+  <div class="lineup__tints" aria-hidden="true">${l.order.map((id) => `<span class="lineup__tint lineup__tint--${id}"></span>`).join('')}</div>
   <h2 class="lineup__title">${l.title}</h2>
   <p class="note lineup__hint">${l.hint}</p>
 
@@ -90,6 +91,28 @@ function spin(item: HTMLElement) {
   gsap.to(turn, { p: Math.floor(turn.p) + 1, duration: c.duration, ease: c.ease, overwrite: true, onUpdate: () => player.setProgress(turn.p) });
 }
 
+/** Selects a bottle (or none): lift, card, spin, and the scene's creamy flavour wash. */
+function select(btn: HTMLButtonElement | null) {
+  const list = document.querySelector<HTMLElement>('.lineup__bottles')!;
+  list.querySelectorAll<HTMLButtonElement>('.lineup__bottle').forEach((b) => {
+    const on = b === btn;
+    b.setAttribute('aria-pressed', String(on));
+    b.closest('.lineup__item')!.classList.toggle('is-active', on);
+  });
+  list.classList.toggle('has-active', !!btn);
+  const scene = document.querySelector<HTMLElement>('.lineup')!;
+  const item = btn?.closest<HTMLElement>('.lineup__item');
+  if (item) {
+    scene.dataset.tint = item.dataset.flavour;
+    spin(item);
+  } else delete scene.dataset.tint;
+}
+
+/** Drops the selection (and its wash) when the stage scrolls back out of the lineup. */
+export function deselectLineup(): void {
+  if (document.querySelector('.lineup')?.hasAttribute('data-tint')) select(null);
+}
+
 /**
  * Hover (desktop) or tap a bottle: it lifts, glows and spins, and its ingredient card pops up;
  * a tapped bottle stays chosen and the others step back. Tapping it again, or outside, clears it.
@@ -97,15 +120,6 @@ function spin(item: HTMLElement) {
  */
 export function bindLineup(): void {
   const list = document.querySelector<HTMLElement>('.lineup__bottles')!;
-  const select = (btn: HTMLButtonElement | null) => {
-    list.querySelectorAll<HTMLButtonElement>('.lineup__bottle').forEach((b) => {
-      const on = b === btn;
-      b.setAttribute('aria-pressed', String(on));
-      b.closest('.lineup__item')!.classList.toggle('is-active', on);
-    });
-    list.classList.toggle('has-active', !!btn);
-    if (btn) spin(btn.closest<HTMLElement>('.lineup__item')!);
-  };
   document.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLButtonElement>('.lineup__bottle');
     select(btn && btn.getAttribute('aria-pressed') !== 'true' ? btn : null);

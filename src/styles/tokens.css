@@ -11,6 +11,11 @@
   --liquid-mojito: #B4D46A;
   --liquid-grape: #6E2A5E;
 
+  /* Creamy flavour washes: the lineup background while a bottle is selected */
+  --cream-orange: color-mix(in srgb, var(--liquid-orange) 20%, var(--cream));
+  --cream-mojito: color-mix(in srgb, var(--liquid-mojito) 30%, var(--cream));
+  --cream-grape: color-mix(in srgb, var(--liquid-grape) 18%, var(--cream));
+
   /* Label ink per flavour (printed on cream paper, so darker than the liquids) */
   --label-orange: #E8622C;
   --label-mojito: #5E8C2A;
