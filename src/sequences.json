@@ -28,26 +28,6 @@
         "s": 220
       },
       "placeholder": "data:image/webp;base64,UklGRkYDAABXRUJQVlA4WAoAAAAQAAAAFwAASgAAQUxQSP4AAAARX6CgjSQ1dQqY7yEiAm7iv3o4vwOuAECGnXl+r3sxqry5uDJK27Zt20nJq2IbrTOft7MbJ21E/ycA3l00MeEliXgjujdxOhGRgzsV/LkzIZxbERK4MaGCexFWuVdh38C9Ed3vA3vd1d6+Nc093u3u3tVwp1MTE9v+3KI3YpOD04MRmyUnQYjF/txZIGJyOHepIUZVc1OIiNtMYraGGHVhFvR4YcQhXMYIKdUA4JxGdzc3F14bAAp7ytgnC4BOUgfAgywH4Fk2A8432b0hgBRNiSrmRhXroIptUcX+4zn0f9HiR9l/vkEVW0TrxO0d0d3eRLoJwOmKio7W3A3wTlZQOCAiAgAAMAoAnQEqGABLAD7tZqxSKaSjoqm1W2kwHYlkAMWQD3XC5WDWMM+78OLwLMMJPF2+WfgUQHQxLMBBhgMYJJURsv58U33/hg/7MKzelcA+tvtjTz9ft3CrfkQAAP7nOxkq9aAMBoxF8oONjebkKC5e1c3Aqd2n6kWA2PWAiWTxYsB0GNrVA3m14gT8IZuYu1dJeQjSaFzUiwz2uPhkGEGPPhX+nGMCLPIeGzlFnTgSguCtFsYHvTttIgiq1oUH3G/0RFYzey4FEfgFWr6Gzs2nakNz1epIjjDWxER9EI/Wemjq2q1VXaEGkbdUKhvfr8WmucEtzgkkV6MA39eFLMQYhhcigs6hj/cZ4AMaknsCCDORDmkTnLMi5ethGkx8jp1B/9FeR9ZCqxi1UiwbzfPv7nJim05fTl+mLFsiSMRFbhKFKjkdo40o/l232vuiHQRfBE1g3RocOohAgoEnx+AfLlj24xzINKa+2np3SIGoLWqwXctoUC6AH0Y/jp8Y7bwrYEpYQ2/qkyghAE6bZUVKEdAYIMT1ixjz4bIAGtUpNNwU79ptQCk2T51i4EkMuMtzwIFRq6gOYfonpb/F8mjKk8dXpPEgB8antzzCBU9aLY9adixmtk3uIa9DBTrRui9SFPVfRaNp45Dqyl8rrB5Dit0g5rUjTi/hph+ipR6N5heD5Jbv0tBqmh+8Dp358fXoAu1rb2SWd8NI4/VkOx8a+AAA"
-    },
-    "toss": {
-      "count": 49,
-      "path": "/seq/toss/",
-      "formats": [
-        "avif",
-        "webp"
-      ],
-      "width": 980,
-      "height": 980,
-      "sizes": {
-        "d": 900,
-        "m": 560
-      },
-      "placeholder": "data:image/webp;base64,UklGRo4BAABXRUJQVlA4WAoAAAAQAAAAFwAAFwAAQUxQSIgAAAARX6CgbRsWF8PbjYjApL/YP1NwYtvWsnw4NE10klsju0/C3d2Sj4BI/hsOd3rcbzGEiP5PgPhjpypzhVripagktmcJszMqeMHulChaw8yvTGNsA8zZFTixOzBnLyBNzF/ARfwATKQAwEA2ALTkAigqcgNOgj6BOnsDEWL+Ag4i+l8YmQgMNT8AVlA4IOAAAABwBgCdASoYABgAPu1kq1AppSOisBgIATAdiWwAygGLAfOf1u9gD9QA6Oi7kIg62RAZ+/bpGIcMCb0cR4AA/vQlPx3SXami0abIoSdv6Lbd1ocOtUWe8/wwmzcTPPbHy+s87wfU6VPtd8t/ffBLrf05TabEfIG30fRApV9NvIP2Dr7M4+2S8jiJn/i4Xuty4j/edszT2AAGkEET48t8HNNlRavrUJXzkXBopjXEqHPcDJ9/RXuplwr3beeO1Os7rtlrR9ecak9jCe42HYgs2no/yCA3BHy21m/S89PhMCOAAA==",
-      "box": {
-        "cx": 0.5,
-        "cy": 0.4882280049566295,
-        "side": 3.165374677002584
-      }
     }
   },
   "stills": {
@@ -55,7 +35,6 @@
       "src": "/img/bottle-orange.webp",
       "width": 500,
       "height": 1564,
-      "solid": "/img/bottle-orange-solid.webp",
       "hd": "/img/bottle-orange-hd.webp"
     },
     "mojito": {

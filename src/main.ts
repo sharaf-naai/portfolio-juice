@@ -134,7 +134,7 @@ function toggle(a: gsap.core.Animation, on: boolean) {
 }
 
 const reduced = window.matchMedia(motionConfig.reduced).matches;
-const player = mountBottle(window.matchMedia(motionConfig.choreography).matches, reduced);
+const player = mountBottle(reduced);
 build();
 buildPhone();
 bindLineup();

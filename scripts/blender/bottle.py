@@ -10,17 +10,17 @@ import bmesh
 
 from common import mm, lathe, catmull_rom, offset_polyline, circle_profile
 
-# Outer glass wall, bottom centre (a domed punt, seen when the bottle is tossed) to the mouth.
+# Outer glass wall, bottom centre (raised punt) to the mouth.
 OUTER = [
-    (0, 9.0), (8, 8.3), (15, 6.4), (21, 3.6), (25.5, 0.9), (28.6, 0.0), (31.2, 1.3), (32, 5), (32, 9),
+    (0, 4.5), (14, 3.4), (24, 1.4), (29.6, 0.0), (31.7, 2.2), (32, 7),
     (32, 108), (31.8, 115), (31.0, 122.5), (28.8, 132), (23.5, 144), (18.2, 154), (15.2, 162),
     (14.2, 170), (14.0, 178), (15.4, 181), (15.6, 186), (14.9, 189.2), (13.4, 190.1),
 ]
-# Inner wall (about 3 mm glass; a thick 6–7 mm base, like real swing-tops), mouth down to the bottom centre.
+# Inner wall (about 3 mm glass, 4 mm base), mouth down to the bottom centre.
 INNER = [
     (11.2, 190.1), (11.0, 186), (11.0, 178), (11.2, 170), (12.2, 161), (15.2, 153),
-    (20.5, 143), (25.8, 131), (28.0, 122.5), (28.8, 115), (29, 108), (29, 17), (27.8, 12.6),
-    (22, 10.4), (12, 12.4), (0, 15.6),
+    (20.5, 143), (25.8, 131), (28.0, 122.5), (28.8, 115), (29, 108), (29, 12), (27.4, 8.6),
+    (20, 7.6), (0, 8.6),
 ]
 
 FILL_Z = 138      # juice level, about 90% of the brim-full volume

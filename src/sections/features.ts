@@ -27,18 +27,21 @@ export const featuresConfig = {
   },
   bottle: {
     // The toss from the hero slot, timed from the start of the stage (the hero starts to slide
-    // at 0): the bottle rises on an arc, zooms in and drops upright into the centre. The tumble
-    // itself (end over end, tipping toward the viewer, spinning on its own axis) is rendered in
-    // Blender (render_all.py --toss): here the page only moves and scales it.
+    // at 0): the bottle rises on an arc, flips end over end while tipping diagonally toward the
+    // viewer and spinning on its own axis (the 360° turn frames), zooms in, then drops upright
+    // into the centre. The glass stays see-through.
     flight: {
       at: 0.1,
-      out: 1.5, // hero slot → top of the arc
+      out: 1.5, // hero slot → top of the arc, mid-flip
       in: 1.8, // top of the arc → settled
-      zoom: 1.55, // scale at the top of the arc, relative to the settled size
+      zoom: 1.55, // scale at mid-flip, relative to the settled size
       midX: 0.25, // fraction of the hero offset still left at the top of the arc
       lift: 14, // vh above the settled position at the top of the arc
-      ease: 'power1.inOut', // scroll → toss frame
-      flip: 360, // deg: only until the toss frames are encoded, a flat flip in the screen plane
+      flip: 360, // deg in the screen plane, ends upright
+      tip: 38, // deg of rotationX at mid-flip: the diagonal tumble toward the viewer
+      tipY: -22, // deg of rotationY at mid-flip
+      perspective: 1100, // px
+      spin: 1, // turns around its own axis (image sequence) while in the air
     },
     floatFade: 0.5, // the hero's idle float fades out over this long once the flight starts
     drift: 6, // design units (--u) toward the side opposite the card
@@ -49,28 +52,17 @@ export const featuresConfig = {
 
 /** Drives the bottle's 360° turn (0..1), which the sequence player draws. */
 export const bottleTurn = { progress: 0 };
-/** Drives the toss (0..1, first → last frame). */
-const bottleToss = { progress: 0 };
 let player: SequencePlayer | undefined;
-let tossPlayer: SequencePlayer | undefined;
-type TossInfo = SequenceInfo & { box: { cx: number; cy: number; side: number } };
-const seqs = sequences.sequences as Record<string, SequenceInfo>;
 /** The encoded turn, if `npm run frames` has produced it. Until then the bottle is a still image. */
-const turn = seqs.orange;
-/** The encoded toss (square frames centred on the bottle's pivot), if rendered. */
-const toss = seqs.toss as TossInfo | undefined;
+const turn = (sequences.sequences as Record<string, SequenceInfo>).orange;
 
 /** Turns the features bottle (0..1 = one full turn). Used by the phone choreography. */
 export function turnBottle(p: number): void {
   player?.setProgress(p);
 }
 
-/**
- * Starts the bottle's image-sequence players. Call once; they outlive choreography rebuilds.
- * `motion`: the scroll choreography runs (the toss plays only there). Returns the player the
- * loader should wait for: the toss, which plays first, where it runs; otherwise the turn.
- */
-export function mountBottle(motion: boolean, reduced = false): SequencePlayer | undefined {
+/** Starts the bottle's image-sequence player. Call once; it outlives choreography rebuilds. */
+export function mountBottle(reduced = false): SequencePlayer | undefined {
   const canvas = document.querySelector<HTMLCanvasElement>('.features__canvas');
   if (!turn || !canvas) return undefined;
   // Reduced motion: one bottle frame, and nothing else downloads.
@@ -79,9 +71,7 @@ export function mountBottle(motion: boolean, reduced = false): SequencePlayer | 
   // The double-resolution still for the zoom (squeeze.ts) waits until the turn has loaded.
   const hd = document.querySelector<HTMLImageElement>('.bottle__hd');
   if (hd) player.ready(1).then(() => (hd.src = hd.dataset.src!));
-  const tossCanvas = document.querySelector<HTMLCanvasElement>('.bottle__toss');
-  if (motion && toss && tossCanvas) tossPlayer = new SequencePlayer(tossCanvas, toss, tossCanvas, { loop: false });
-  return tossPlayer ?? player;
+  return player;
 }
 
 export function renderFeatures(): string {
@@ -101,7 +91,6 @@ export function renderFeatures(): string {
             ? `<canvas class="features__canvas" width="${bottleImage.width}" height="${bottleImage.height}" role="img" aria-label="A bottle of Jouci ${flavours.orange.name} turning"></canvas>`
             : `<img class="features__canvas" src="${flavours.orange.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />`
         }
-        ${toss ? `<canvas class="bottle__toss" width="${toss.width}" height="${toss.height}" style="--cx:${toss.box.cx};--cy:${toss.box.cy};--side:${toss.box.side}" aria-hidden="true"></canvas>` : ''}
         ${bottleImage.hd ? `<img class="bottle__hd" data-src="${bottleImage.hd}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" decoding="async" />` : ''}
       </div>
     </div>
@@ -138,8 +127,8 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   // pathLength is 1000 (not 1) because GSAP rounds px values.
   tl.fromTo('.features__wave path', { strokeDashoffset: 1000, strokeDasharray: 1000 }, { strokeDashoffset: 0, duration: c.wave.duration }, at + c.wave.at);
 
-  // The bottle leaves the hero slot, tumbles while zooming toward the viewer, and settles
-  // upright at the centre.
+  // The bottle leaves the hero slot, flips end over end while zooming toward the viewer,
+  // and settles upright at the centre.
   const b = c.bottle;
   const f = b.flight;
   const bottle = document.querySelector<HTMLElement>('.features__bottle')!;
@@ -154,6 +143,7 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   };
   const mid = f.at + f.out;
   const settled = mid + f.in;
+  gsap.set(bottle, { transformPerspective: f.perspective });
   // The path: up the arc (decelerating), then down into place.
   tl.fromTo(
     bottle,
@@ -161,27 +151,15 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
     { x: () => from().x * f.midX, y: vh(-f.lift), scale: f.zoom, duration: f.out, ease: 'power1.out', immediateRender: true },
     f.at,
   )
-    .to(bottle, { x: 0, y: 0, scale: 1, duration: f.in, ease: 'power2.inOut' }, mid);
-  if (toss) {
-    // The rendered toss takes over from the turn for the whole flight. Its first frame is the
-    // hero pose with the hero's tilt rendered in, so the element itself stops tilting.
-    const flip = 0.001; // an instant swap that still reverses when scrolling back
-    tl.fromTo(bottle, { rotation: () => from().rotation }, { rotation: 0, duration: flip, immediateRender: true }, f.at)
-      .fromTo('.bottle__toss', { autoAlpha: 0 }, { autoAlpha: 1, duration: flip, immediateRender: true }, f.at)
-      .fromTo('.features__canvas', { autoAlpha: 1 }, { autoAlpha: 0, duration: flip, immediateRender: true }, f.at)
-      .to('.bottle__toss', { autoAlpha: 0, duration: flip }, settled)
-      .to('.features__canvas', { autoAlpha: 1, duration: flip }, settled)
-      .fromTo(
-        bottleToss,
-        { progress: 0 },
-        { progress: 1, duration: f.out + f.in, ease: f.ease, immediateRender: true, onUpdate: () => tossPlayer?.setProgress(bottleToss.progress) },
-        f.at,
-      );
-  } else {
-    // Until the toss is rendered: a flat flip in the screen plane.
-    tl.fromTo(bottle, { rotation: () => from().rotation }, { rotation: f.flip, duration: f.out + f.in, ease: f.ease, immediateRender: true }, f.at);
-  }
-  tl
+    .to(bottle, { x: 0, y: 0, scale: 1, duration: f.in, ease: 'power2.inOut' }, mid)
+    // The tumble: end over end in the screen plane, tipping diagonally toward the viewer.
+    .fromTo(
+      bottle,
+      { rotation: () => from().rotation, rotationX: 0, rotationY: 0 },
+      { rotation: () => (from().rotation + f.flip) / 2, rotationX: f.tip, rotationY: f.tipY, duration: f.out, ease: 'sine.in', immediateRender: true },
+      f.at,
+    )
+    .to(bottle, { rotation: f.flip, rotationX: 0, rotationY: 0, duration: f.in, ease: 'power2.out' }, mid)
     // The contact shadow shows only while the bottle is grounded.
     .fromTo('.features__bottle .shadow', { autoAlpha: 1 }, { autoAlpha: 0, duration: f.out * 0.3, immediateRender: true }, f.at)
     .to('.features__bottle .shadow', { autoAlpha: 1, duration: f.in * 0.4 }, settled - f.in * 0.4);
@@ -204,10 +182,11 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   });
   const cardsEnd = at + k.first + (cards.length - 1) * k.gap + k.inDuration + k.hold + k.outDuration;
 
-  // The 360° turn runs from the moment the bottle settles until the last card leaves: a whole
-  // turn, so it lands and ends facing front.
+  // The bottle spins on its own axis while in the air, then the 360° turn runs from the moment
+  // it settles until the last card leaves. Whole turns, so it always lands and ends facing front.
   const turnTo = () => player?.setProgress(bottleTurn.progress);
-  tl.fromTo(bottleTurn, { progress: 0 }, { progress: 1, duration: cardsEnd - settled, onUpdate: turnTo, immediateRender: true }, settled);
+  tl.fromTo(bottleTurn, { progress: 0 }, { progress: f.spin, duration: f.out + f.in, ease: 'power1.inOut', onUpdate: turnTo, immediateRender: true }, f.at)
+    .to(bottleTurn, { progress: f.spin + 1, duration: cardsEnd - settled, onUpdate: turnTo }, settled);
 
   tl.fromTo('.features__note', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: c.note.duration }, at + c.note.in)
     .to('.features__note', { autoAlpha: 0, duration: c.note.duration }, at + c.note.out)
