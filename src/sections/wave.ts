@@ -9,14 +9,14 @@ import { content } from '../content';
  * Timings are timeline units from the top of the page; distances in vh.
  */
 export const waveConfig = {
-  back: { at: 0, duration: 2.3, fromY: 100, toY: -172, crestX: -12 }, // crestX: % of the crest's width
-  front: { at: 0.12, duration: 2.4, fromY: 112, toY: -166, crestX: 10 },
+  back: { at: 0, duration: 2.3, fromY: 100, toY: -205, crestX: -12 }, // crestX: % of the crest's width
+  front: { at: 0.12, duration: 2.4, fromY: 112, toY: -198, crestX: 10 },
   splash: { at: 0.12, span: 0.5 }, // drops burst off the crest from `at` for ~1 unit; each lasts `span`
   hero: { at: 0, duration: 1.1, yPercent: -18, hideAt: 1.15 }, // drifts up, then hides once covered
   pulp: { drift: 40 }, // vh of extra rise for the fastest pulp (parallax inside the juice)
   note: { at: 2.3, duration: 0.6, out: 4.2 },
   /** When scene 3 starts on the shared timeline: the first card arrives as the juice drains. */
-  handover: 2.4,
+  handover: 2.5,
 };
 
 // Bits of pulp (rounded sacs) and bubbles, placed by hand inside the front wave: x %, y % of the

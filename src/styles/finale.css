@@ -1,6 +1,6 @@
 /* Finale (5g): pulp bookend. The three bottles reunite; the page ends here. */
 .finale {
-  --u: min(1vw, 1.8vh);
+  --u: min(1vw, 1.4vh); /* height-bound, so the whole bookend fits short laptop screens */
   position: relative;
   z-index: 1;
   display: flex;

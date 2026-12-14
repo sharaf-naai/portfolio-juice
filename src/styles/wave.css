@@ -12,7 +12,7 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 100vh;
+  height: 130vh; /* taller than the screen: the top crest is gone before the trailing edge arrives */
   display: flex;
   flex-direction: column;
   /* Resting state (reduced motion, no GSAP): the crest crosses the middle of the scene. */
