@@ -17,7 +17,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const config = {
   sequences: ['orange'],
   sizes: { d: 800, m: 480 },
-  webp: { quality: 78, alphaQuality: 80, effort: 6, smartSubsample: true },
+  webp: { quality: 70, alphaQuality: 70, effort: 6, smartSubsample: true },
   avif: { quality: 55, effort: 6 },
   stillWidth: 800,
   placeholderWidth: 24,

@@ -1,8 +1,34 @@
 {
-  "sequences": {},
+  "sequences": {
+    "orange": {
+      "count": 96,
+      "path": "/seq/orange/",
+      "formats": [
+        "avif",
+        "webp"
+      ],
+      "width": 1000,
+      "height": 1800,
+      "sizes": {
+        "d": 800,
+        "m": 480
+      },
+      "placeholder": "data:image/webp;base64,UklGRgACAABXRUJQVlA4WAoAAAAQAAAAFwAAKgAAQUxQSJIAAAARX6CgbSQUvwNmiIiADflT7IkCHNvajlcxOrO0usxAnSvb1gzMKmnTGa3xDu/74uTeNqL/E0B4W1bbQ7zlBKDeqgDQb9UAGLcmAJJbo/FGfKuS6dBvOXkG6q2I3Ei7VZXphbeSUqnrBkstlTaIOOeg11tTcUMAACZui+hwe8SCOyB+3BHJ/3cWiA/H0pvNMiLuyVZQOCBIAQAAUAcAnQEqGAArAD7tXqpNqaUkIjAVXVEwHYloAL9ZNlwpObY2ZcO70BpOGVud21mwXir6ys5mWtBpA9jn7MdwSv3IAAD+0511kc2tbu5bDH52YmK+ziA/B9iIsKLfZTSGxsALxeAnwHwgV5c3NylwtDGLNWaS/+rjR82PCM1aBbrMGNH8lDxfROIp0tVNBZMcegIGUXeK+94k22hjgK0o2ZEqKn75UBBbw0G1SkIXEjikTCyjKsmm0It7vr99JLw1iyLeGfxHRUYEK5mAUwKShQxBrgDr4oOsOJn3scSIW0WX0gWQzs6qsAkZXuBcWQQ30Vi8uK9E8AckqGbudbAvgzBKSBawZEGhApN+GoFins5hB1lS+71DscdBZ4qRnMljK6SUomP3SSqwzU5Vqxrxxwb1YHZEbASDzeNOU/kUu/DD5tEad0AAAA=="
+    }
+  },
   "stills": {
     "orange": {
       "src": "/img/bottle-orange.webp",
+      "width": 800,
+      "height": 1440
+    },
+    "mojito": {
+      "src": "/img/bottle-mojito.webp",
+      "width": 800,
+      "height": 1440
+    },
+    "grape": {
+      "src": "/img/bottle-grape.webp",
       "width": 800,
       "height": 1440
     }
