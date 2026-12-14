@@ -51,13 +51,37 @@
   background: none;
   cursor: pointer;
   width: calc(var(--u) * 10.5);
-  transition: transform 0.35s var(--ease-spring);
 }
 .lineup__bottle img { width: 100%; height: auto; aspect-ratio: 1 / var(--bottle-h); }
 .is-side .lineup__bottle { width: calc(var(--u) * 10.5 * 0.78); }
 @media (hover: hover) {
   .lineup__bottle:hover { transform: translateY(-8px); }
 }
+
+/* Tap highlight (lineup.ts): the chosen bottle lifts and glows in its juice colour, the others
+   step back. Only transform and opacity animate. GSAP owns .lineup__item, so this styles the button. */
+.lineup__item--orange { --glow: var(--liquid-orange); }
+.lineup__item--mojito { --glow: var(--liquid-mojito); }
+.lineup__item--grape  { --glow: var(--liquid-grape); }
+.lineup__bottle { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.lineup__bottle::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -45%;
+  right: -45%;
+  top: 25%;
+  bottom: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 75%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.lineup__bottle { transition: transform 0.35s var(--ease-spring), opacity 0.35s ease; }
+.has-active .lineup__bottle { opacity: 0.55; }
+.lineup__item.is-active .lineup__bottle { opacity: 1; transform: translateY(-14px) scale(1.04); }
+.lineup__item.is-active .lineup__bottle::before { opacity: 1; }
+.lineup__bottle:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 12px; }
 
 .lineup__label {
   position: absolute;

@@ -10,6 +10,7 @@ import './styles/hero.css';
 import './styles/band.css';
 import './styles/features.css';
 import './styles/lineup.css';
+import './styles/loader.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -19,7 +20,8 @@ import { renderHero, heroIntro, heroIdle } from './sections/hero';
 import { renderBand, addIntro } from './sections/band';
 import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sections/features';
 import { bottleImage } from './content';
-import { renderLineup, lineupIdle } from './sections/lineup';
+import { renderLineup, lineupIdle, bindLineup } from './sections/lineup';
+import { renderLoader, playLoader, loaderConfig } from './sections/loader';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,7 +40,7 @@ document.documentElement.style.setProperty('--bottle-h', String(bottleImage.heig
 
 // Every scene is stacked in one pinned layer and choreographed on one timeline.
 const app = document.getElementById('app')!;
-app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderLineup()}</div>`;
+app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderLineup()}</div>${renderLoader()}`;
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
 const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false });
@@ -100,9 +102,19 @@ function toggle(a: gsap.core.Animation, on: boolean) {
   if (on === a.paused()) a.paused(!on);
 }
 
-mountBottle();
+const player = mountBottle();
 build();
-heroIntro().play();
+bindLineup();
+const intro = heroIntro(); // sets the hero's start state now, plays as the loader hands over
+
+// The loader waits for the hero still and, where the bottle turns on scroll, its first frames.
+lenis.stop();
+const heroStill = document.querySelector<HTMLImageElement>('.hero__bottle img')!;
+const ready = Promise.all([
+  heroStill.decode().catch(() => undefined),
+  player && window.matchMedia(motionConfig.choreography).matches ? player.ready(loaderConfig.readyFraction) : undefined,
+]);
+playLoader(ready, () => intro.play()).then(() => lenis.start());
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 
 let lastWidth = window.innerWidth;

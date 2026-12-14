@@ -50,7 +50,7 @@ export function renderLineup(): string {
         const side = id !== 'orange';
         return `<li class="lineup__item lineup__item--${id}${side ? ' is-side' : ''}">
         ${fl.label ? `<p class="note lineup__label">${fl.label}${arrowSwoop}</p>` : ''}
-        <button class="lineup__bottle" type="button" aria-label="${fl.name}">
+        <button class="lineup__bottle" type="button" aria-label="${fl.name}" aria-pressed="false">
           <img src="${fl.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />
         </button>
       </li>`;
@@ -58,6 +58,27 @@ export function renderLineup(): string {
       .join('')}
   </ul>
 </section>`;
+}
+
+/**
+ * Tap (or click) a bottle to highlight it: it lifts and glows and the others step back.
+ * Tapping it again, or tapping outside, clears it. CSS does the motion (lineup.css).
+ * Delegated on the document, so it survives choreography rebuilds. Call once.
+ */
+export function bindLineup(): void {
+  const list = document.querySelector<HTMLElement>('.lineup__bottles')!;
+  const select = (btn: HTMLButtonElement | null) => {
+    list.querySelectorAll<HTMLButtonElement>('.lineup__bottle').forEach((b) => {
+      const on = b === btn;
+      b.setAttribute('aria-pressed', String(on));
+      b.closest('.lineup__item')!.classList.toggle('is-active', on);
+    });
+    list.classList.toggle('has-active', !!btn);
+  };
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('.lineup__bottle');
+    select(btn && btn.getAttribute('aria-pressed') !== 'true' ? btn : null);
+  });
 }
 
 /** Slow idle rotation on the fruit. Returned paused: the stage plays it while pinned. */

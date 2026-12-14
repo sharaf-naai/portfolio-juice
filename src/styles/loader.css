@@ -1,0 +1,34 @@
+/* Scene 0: loader. Above everything until it hands over to the hero. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.loader__bg {
+  position: absolute;
+  inset: 0;
+  background: var(--pulp);
+  pointer-events: auto; /* blocks clicks while loading */
+}
+.loader__mark {
+  position: relative;
+  width: min(56vw, 440px);
+  display: grid;
+  place-items: center;
+}
+.loader__wordmark { color: var(--ink); will-change: transform; }
+.loader__dot {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+/* Lenis adds this class while stopped (during the loader): block native scrolling too. */
+html.lenis-stopped { overflow: hidden; }
