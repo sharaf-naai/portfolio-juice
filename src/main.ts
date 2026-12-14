@@ -13,6 +13,7 @@ import './styles/lineup.css';
 import './styles/loader.css';
 import './styles/shop.css';
 import './styles/squeeze.css';
+import './styles/benefits.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -24,6 +25,7 @@ import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sect
 import { bottleImage } from './content';
 import { renderLineup, lineupIdle, bindLineup } from './sections/lineup';
 import { renderSqueeze } from './sections/squeeze';
+import { renderBenefits, addBenefits } from './sections/benefits';
 import { renderLoader, playLoader, loaderConfig } from './sections/loader';
 import { renderShop, bindShop } from './sections/shop';
 
@@ -44,7 +46,7 @@ document.documentElement.style.setProperty('--bottle-h', String(bottleImage.heig
 
 // Every scene is stacked in one pinned layer and choreographed on one timeline.
 const app = document.getElementById('app')!;
-app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderShop()}${renderLoader()}`;
+app.innerHTML = `<div class="show" id="show">${renderHero()}${renderBand()}${renderFeatures()}${renderSqueeze()}${renderLineup()}</div>${renderBenefits()}${renderShop()}${renderLoader()}`;
 
 // --- Smooth scroll, driven by GSAP's ticker so Lenis and ScrollTrigger share one rAF.
 const lenis = new Lenis({ ...motionConfig.lenis, autoRaf: false });
@@ -91,6 +93,7 @@ function build() {
     });
 
     addFeatures(tl, addIntro(tl));
+    addBenefits();
     lineupAt = tl.labels.lineup;
     heroFloat.tween.play();
     show = tl.scrollTrigger;

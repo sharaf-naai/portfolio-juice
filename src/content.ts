@@ -73,7 +73,7 @@ export const content = {
     ],
     nav: [
       { label: 'Ingredients', href: '#lineup' },
-      { label: 'Benefits', href: '#features' },
+      { label: 'Benefits', href: '#benefits' },
       { label: 'Reviews', href: '#lineup' },
     ],
     shop: 'Shop all',
@@ -103,6 +103,18 @@ export const content = {
     sub: 'What’s your flavour?',
     order: ['mojito', 'orange', 'grape'] as FlavourId[],
   },
+  /** Benefits (5e): what the juice does for you, as opposed to what's in it. */
+  benefits: {
+    title: 'What it does for you.',
+    note: 'no lab,\njust fruit',
+    tiles: [
+      { icon: 'sun', title: 'Morning kick', body: 'Natural sugars from fruit, no crash.' },
+      { icon: 'shield', title: 'Immunity', body: 'Vitamin C, straight from the fruit.' },
+      { icon: 'drop', title: 'Hydration', body: 'Mostly water, all of it from fruit.' },
+      { icon: 'leaf', title: 'Gut-friendly', body: 'Pressed, not filtered, so the good stuff stays.' },
+    ] as { icon: 'sun' | 'shield' | 'drop' | 'leaf'; title: string; body: string }[],
+  },
+
   /** Shop panel (Shop all / Order now). A demo: nothing is sold. Prices in Moroccan dirhams. */
   shop: {
     title: 'Shop',

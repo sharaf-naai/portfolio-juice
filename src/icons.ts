@@ -33,6 +33,15 @@ export const smiley = `<svg class="smiley" viewBox="0 0 48 48" width="40" height
   <path d="M15 28 q9 9 18 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
 </svg>`;
 
+/** Line-drawn benefit icons, in the smiley's hand. */
+const ln = 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+export const benefitIcons = {
+  sun: `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="8.5" ${ln}/><path ${ln} d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg>`,
+  shield: `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path ${ln} d="M24 5 L39 11 V23 C39 33 32 40 24 43 C16 40 9 33 9 23 V11 Z"/><path ${ln} d="M17 24 l5 5 l9 -10"/></svg>`,
+  drop: `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path ${ln} d="M24 5 C30 15 37 22 37 30 A13 13 0 0 1 11 30 C11 22 18 15 24 5 Z"/><path ${ln} d="M17 31 a7 7 0 0 0 6 6"/></svg>`,
+  leaf: `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path ${ln} d="M10 38 C8 20 20 8 40 8 C40 28 28 40 10 38 Z"/><path ${ln} d="M10 38 C18 28 24 22 32 16"/></svg>`,
+};
+
 export const arrowRight = `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
   <path d="M3 8 H13 M9 4 L13 8 L9 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
