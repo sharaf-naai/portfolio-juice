@@ -12,7 +12,7 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 112vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   /* Resting state (reduced motion, no GSAP): the crest crosses the middle of the scene. */
@@ -26,26 +26,60 @@
   flex: none;
   width: 300%;
   max-width: none; /* the base reset caps svg at 100% */
-  height: clamp(100px, 15vh, 190px);
+  height: clamp(170px, 30vh, 320px);
   margin: 0 0 -1px -100%; /* a screen of crest on each side, so it never runs out while sliding */
 }
 .wave__crest path { fill: currentColor; }
 .wave__crest .wave__shine {
   fill: none;
   stroke: var(--line);
-  stroke-width: 5;
+  stroke-width: 6;
   stroke-linecap: round;
-  opacity: 0.45;
+  stroke-dasharray: 60 26 8 26; /* broken highlight: reads as glints on a moving surface */
+  opacity: 0.55;
   vector-effect: non-scaling-stroke;
+}
+/* Foam: round-capped zero-length dashes make a row of bubbles along the crest. */
+.wave__crest .wave__foam {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cream) 80%, var(--juice));
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 14 0.1 31 0.1 9 0.1 24 0.1 40 0.1 12; /* uneven, like real foam */
+  opacity: 0.9;
+  vector-effect: non-scaling-stroke;
+}
+.wave__crest .wave__foam--small { stroke-width: 7; stroke-dasharray: 0.1 19 0.1 8 0.1 33 0.1 13; opacity: 0.6; }
+
+/* Drops: teardrops that burst off the crest (wave.ts → addSplash). */
+.wave__splash {
+  position: relative;
+  height: 0;
+  z-index: 1;
+  translate: 0 12vh; /* start inside the crest's swell */
+}
+.wave__drop {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: calc(var(--u) * var(--s) * 1.8);
+  height: calc(var(--u) * var(--s) * 2.2);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--line) 80%, transparent) 0 13%, transparent 15%),
+    color-mix(in srgb, var(--juice) 82%, var(--line));
+  visibility: hidden;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave__splash { display: none; }
 }
 /* The trailing edge: the same crest, upside down, so the juice drains off in a wave. */
 .wave__crest--tail { transform: scaleY(-1); margin: -1px 0 0 -100%; }
 .wave__fill {
   position: relative;
   flex: 1;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--juice) 88%, var(--line)), var(--juice) 30%);
+  background: var(--juice);
 }
-.wave__body--back .wave__fill { background: var(--juice); }
 
 .wave__bits { position: absolute; inset: 0; }
 .wave__bits > i { position: absolute; display: block; will-change: transform; }
@@ -70,4 +104,11 @@
   top: 76%;
   z-index: 1;
   transform: rotate(-6deg);
+}
+
+/* Phones: a narrow screen squeezes the crest into spikes; stretch it wider and keep it lower. */
+@media (max-width: 767px) {
+  .wave__crest { width: 700%; height: 17vh; margin-left: -300%; }
+  .wave__crest--tail { margin-left: -300%; }
+  .wave__splash { translate: 0 7vh; }
 }

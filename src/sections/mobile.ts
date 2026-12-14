@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { addSplash } from './wave';
 
 import { turnBottle } from './features';
 
@@ -38,6 +39,7 @@ export function addMobile(): void {
   gsap.fromTo('.wave__body--front', { y: vhm(16) }, { y: vhm(-20), ease: 'none', scrollTrigger: { ...wave, invalidateOnRefresh: true } });
   gsap.fromTo('.wave__body--back .wave__crest', { xPercent: 0 }, { xPercent: -18, ease: 'none', scrollTrigger: wave });
   gsap.fromTo('.wave__body--front .wave__crest', { xPercent: 0 }, { xPercent: 14, ease: 'none', scrollTrigger: wave });
+  addSplash(gsap.timeline({ scrollTrigger: { ...wave, end: 'center top' } }), 0, 0.35, 0.7);
   gsap.fromTo('.wave__note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, ease: 'power2.out', scrollTrigger: { ...wave, start: 'top 60%', end: 'top 20%' } });
 
   // Features: pinned, the bottle turns while the cards pass one at a time.

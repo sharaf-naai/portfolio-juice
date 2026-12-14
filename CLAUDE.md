@@ -84,7 +84,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 - **Bottom bar:** three round social icons on the left, nav pills in the middle (Ingredients · Benefits · Reviews), and an "Shop all" pill with an arrow on the right.
 
 ### 2. Juice wave (the transition; replaced the marquee bands, Sharaf's call)
-- A wall of orange juice with a glossy, rippling crest rises from the bottom as you scroll and washes the hero away. A deep orange back wave leads and the bright juice follows; pulp bits and bubbles drift inside it with parallax.
+- A wall of orange juice with big, splashy crests (steep uneven swells, foam bubbles, glints) rises from the bottom as you scroll and washes the hero away. A deep orange back wave leads and the bright juice follows; pulp bits and bubbles drift inside it with parallax, and juice drops burst off the crest, arc and fall back in.
 - Its wavy trailing edge drains off the top and reveals the cream features scene, while the bottle is tossed out of it.
 - The handwritten note "why people love it" fades in.
 
