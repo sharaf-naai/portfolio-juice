@@ -98,6 +98,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
   4. LESS SUGAR
 - A **thick white wavy line** (SVG path) draws itself across the screen behind the bottle (`stroke-dashoffset` tied to scroll), weaving through the scene.
 - A handwritten note "made for orange lovers" sits near the bottle.
+- **Filling the scene (Sharaf's call):** behind the bottle, a huge outlined word per card drifts sideways (FRUIT, VITAMIN C, COLD, SUGAR; SUGAR gets crossed out). Cartoon props for each card fly in from the edges and leave with it (oranges and slices; orange segments and sparkles; ice cubes and frost; sugar cubes that get crossed out and drop). A small `01 / 04` counter with dots sits bottom left. Desktop only for now.
 
 ### 4. Headline rise: the zoom (changed by Sharaf, sub-phase 5d)
 - After the last card the bottle, facing front, **zooms in** until only the lid down to the label's `jouci` shows, filling about two thirds of the screen height (the logo sits on the bottom edge). The headline `Squeezed, just the / way you like it.` rises **big behind it**. A double-resolution still keeps it sharp while zoomed.

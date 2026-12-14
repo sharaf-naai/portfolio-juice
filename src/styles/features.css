@@ -111,3 +111,70 @@
   }
   .card { position: relative; inset: auto !important; width: auto; }
 }
+
+/* What fills the scene around each card (features.ts → addCardExtras): the big outlined word
+   behind the bottle, the cartoon props at the edges and the card counter. Desktop choreography only. */
+.features__words,
+.features__props { position: absolute; inset: 0; pointer-events: none; }
+.features__words { z-index: 1; }
+.features__props { z-index: 2; }
+.features__word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.features__word > span {
+  font-family: var(--font-display);
+  font-size: min(24vw, 44vh);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 3px color-mix(in srgb, var(--pulp) 80%, var(--cream));
+  grid-area: 1 / 1;
+}
+.features__strike {
+  grid-area: 1 / 1;
+  width: min(70vw, 128vh);
+  height: min(2.4vw, 4.4vh);
+  border-radius: 99px;
+  background: var(--peel);
+  rotate: -6deg;
+  transform-origin: left center;
+}
+.prop {
+  position: absolute;
+  width: calc(var(--u) * var(--w));
+  translate: -50% -50%;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.prop img,
+.prop svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.features__count {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 8vh;
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 2.6);
+  color: var(--ink);
+  visibility: hidden;
+}
+.features__num { position: relative; display: block; height: 1.1em; overflow: clip; width: 1.15em; }
+.features__num > span { position: absolute; inset: 0; line-height: 1.1; }
+.features__total { opacity: 0.45; }
+.features__dots { display: flex; gap: 10px; margin-left: 0.7em; align-self: center; }
+.features__dots > i { width: 7px; height: 7px; border-radius: 50%; background: var(--peel); opacity: 0.35; }
+
+/* Phones and reduced motion: not yet (the phone pass comes later); keep the scene as it was. */
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .features__words, .features__props, .features__count { display: none; }
+}

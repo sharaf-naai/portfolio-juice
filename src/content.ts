@@ -86,10 +86,10 @@ export const content = {
   features: {
     note: 'made for\norange lovers',
     cards: [
-      { title: 'More fruit', body: 'A whole handful of oranges\nin every single bottle.' },
-      { title: 'More vitamin C', body: 'Your full daily dose,\nstraight from the peel.' },
-      { title: 'Cold pressed', body: 'Pressed slowly, never heated,\nso the good stuff stays.' },
-      { title: 'Less sugar', body: 'No added sugar. Just the\nsweetness the fruit brought.' },
+      { title: 'More fruit', word: 'Fruit', body: 'A whole handful of oranges\nin every single bottle.' },
+      { title: 'More vitamin C', word: 'Vitamin C', body: 'Your full daily dose,\nstraight from the peel.' },
+      { title: 'Cold pressed', word: 'Cold', body: 'Pressed slowly, never heated,\nso the good stuff stays.' },
+      { title: 'Less sugar', word: 'Sugar', struck: true, body: 'No added sugar. Just the\nsweetness the fruit brought.' },
     ],
   },
 

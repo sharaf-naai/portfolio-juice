@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { bottleImage, content, flavours } from '../content';
 import { heroSlot } from './hero';
-import { smiley } from '../icons';
+import { smiley, propArt, type PropArt } from '../icons';
 import { addLineup, lineupConfig } from './lineup';
 import { addSqueeze, squeezeConfig } from './squeeze';
 import { SequencePlayer, type SequenceInfo } from '../sequence';
@@ -45,7 +45,39 @@ export const featuresConfig = {
   },
   wave: { at: 0, duration: 9 },
   note: { in: 2, out: 9.2, duration: 0.6 },
+  // The big outlined word behind the bottle, one per card: fades in with the card, drifts
+  // sideways (vw) the whole time it shows, fades as the card leaves. The struck one gets its line.
+  word: { fade: 0.5, drift: 14, strikeAt: 0.7, strike: 0.5 },
+  // Props around the edges, one set per card: they fly in from their side, idle, then leave up
+  // with the card (the sugar is crossed out and falls instead).
+  props: { lead: 0.15, in: 0.9, stagger: 0.07, fly: 38, crossAt: 0.75, cross: 0.3 },
+  count: { swap: 0.4 },
 };
+
+/**
+ * Prop layout per card: art, x and y (% of the scene), width (--u), resting rotation, depth
+ * (scales how far it travels: >1 feels closer). Kept to the edges, clear of the card and bottle.
+ */
+type Prop = [PropArt, number, number, number, number, number];
+const propLayout: Prop[][] = [
+  // More fruit (card left)
+  [['orange', 86, 22, 10, -12, 1.2], ['slice', 90, 80, 7, 18, 1], ['orange', 11, 82, 6, 20, 0.8], ['slice', 15, 14, 6, -24, 0.9], ['orange', 94, 52, 5, 8, 0.7]],
+  // More vitamin C (card right)
+  [['segment', 12, 24, 8, -14, 1.1], ['segment', 19, 74, 6.5, 22, 0.9], ['segment', 89, 82, 6, -8, 1], ['sparkle', 30, 13, 3.2, 0, 0.8], ['sparkle', 7, 52, 2.4, 12, 0.7], ['sparkle', 76, 13, 2.8, -10, 0.9], ['sparkle', 93, 30, 2.2, 6, 0.7]],
+  // Cold pressed (card left)
+  [['ice', 84, 21, 7.5, 12, 1.2], ['ice', 91, 63, 5.5, -16, 0.9], ['ice', 13, 79, 6.5, 8, 1], ['ice', 23, 13, 4.2, -20, 0.8], ['flake', 77, 84, 3.4, 0, 0.8], ['flake', 7, 42, 3.6, 14, 0.9], ['flake', 57, 90, 2.6, -8, 0.7]],
+  // Less sugar (card right)
+  [['sugar', 14, 22, 8.5, -10, 1.1], ['sugar', 22, 72, 7.5, 14, 1], ['sugar', 7, 49, 5.5, -18, 0.8], ['sugar', 89, 80, 6.5, 10, 0.9], ['sugar', 92, 33, 5.5, -6, 0.8]],
+];
+const fruit = sequences.fruit as Record<string, { src: string; width: number; height: number }>;
+function prop([art, x, y, w, r, depth]: Prop): string {
+  const style = `left:${x}%;top:${y}%;--w:${w};--r:${r}deg`;
+  const inner =
+    art === 'orange' || art === 'slice'
+      ? `<img src="${fruit[art].src}" width="${fruit[art].width}" height="${fruit[art].height}" alt="" loading="lazy" decoding="async" />`
+      : propArt[art];
+  return `<span class="prop prop--${art}" data-depth="${depth}" style="${style}">${inner}</span>`;
+}
 
 /** Drives the bottle's 360° turn (0..1), which the sequence player draws. */
 export const bottleTurn = { progress: 0 };
@@ -78,6 +110,20 @@ export function renderFeatures(): string {
   <svg class="features__wave" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path pathLength="1000" d="M-80 160 C 220 60, 420 300, 640 420 S 1000 700, 1180 560 S 1420 360, 1560 420" fill="none" stroke="var(--line)" stroke-width="34" stroke-linecap="round"/>
   </svg>
+
+  <div class="features__words" aria-hidden="true">
+    ${f.cards.map((c) => { const struck = 'struck' in c && c.struck; return `<span class="features__word${struck ? ' is-struck' : ''}"><span>${c.word}</span>${struck ? '<i class="features__strike"></i>' : ''}</span>`; }).join('')}
+  </div>
+
+  <div class="features__props" aria-hidden="true">
+    ${propLayout.map((set, i) => `<div class="features__set" data-card="${i}">${set.map(prop).join('')}</div>`).join('')}
+  </div>
+
+  <div class="features__count" aria-hidden="true">
+    <span class="features__num">${f.cards.map((_, i) => `<span>${String(i + 1).padStart(2, '0')}</span>`).join('')}</span>
+    <span class="features__total">/ ${String(f.cards.length).padStart(2, '0')}</span>
+    <span class="features__dots">${f.cards.map(() => '<i></i>').join('')}</span>
+  </div>
 
   <div class="features__bottle">
     <div class="features__drift">
@@ -172,6 +218,7 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
       .to('.features__drift', { x: () => -dir * b.drift * u(), duration: k.gap, ease: 'sine.inOut' }, t);
   });
   const cardsEnd = at + k.first + (cards.length - 1) * k.gap + k.inDuration + k.hold + k.outDuration;
+  addCardExtras(tl, at, vh);
 
   // The bottle spins on its own axis while in the air, then the 360° turn runs from the moment
   // it settles until the last card leaves. Whole turns, so it always lands and ends facing front.
@@ -187,4 +234,68 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   // Scene 4: the zoom with the headline behind; scene 5: the bottle lands in the lineup.
   const landing = addSqueeze(tl, cardsEnd - squeezeConfig.overlap);
   addLineup(tl, landing - lineupConfig.bottle.at);
+}
+
+/**
+ * What fills the scene around each card: the big outlined word, the props and the counter.
+ * Timed off the same card schedule as the cards themselves.
+ */
+function addCardExtras(tl: gsap.core.Timeline, at: number, vh: (n: number) => () => number): void {
+  const c = featuresConfig;
+  const k = c.card;
+  const vw = (n: number) => () => (window.innerWidth * n) / 100;
+  const words = gsap.utils.toArray<HTMLElement>('.features__word');
+  const sets = gsap.utils.toArray<HTMLElement>('.features__set');
+  const nums = gsap.utils.toArray<HTMLElement>('.features__num > span');
+  const dots = gsap.utils.toArray<HTMLElement>('.features__dots > i');
+  const first = at + k.first;
+  const last = first + (words.length - 1) * k.gap;
+  const lastOut = last + k.inDuration + k.hold;
+
+  tl.fromTo('.features__count', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.5, immediateRender: true }, first)
+    .to('.features__count', { autoAlpha: 0, y: -20, duration: 0.5 }, lastOut + k.outDuration * 0.5);
+
+  words.forEach((word, i) => {
+    const t = first + i * k.gap;
+    const out = t + k.inDuration + k.hold; // when the card starts to leave
+    const dir = i % 2 ? 1 : -1; // drifts away from the card's side
+    const w = c.word;
+    tl.fromTo(word, { autoAlpha: 0, x: vw(-dir * w.drift * 0.5) }, { autoAlpha: 1, duration: w.fade, immediateRender: true }, t)
+      .to(word, { x: vw(dir * w.drift * 0.5), duration: out + w.fade - t, ease: 'none' }, t)
+      .to(word, { autoAlpha: 0, duration: w.fade }, out);
+    const strike = word.querySelector('.features__strike');
+    if (strike) tl.fromTo(strike, { scaleX: 0 }, { scaleX: 1, duration: w.strike, ease: 'power2.out', immediateRender: true }, t + w.strikeAt);
+
+    // The counter: the old number rolls up and out, the new one rolls in; its dot fills.
+    if (i > 0) tl.to(nums[i - 1], { yPercent: -100, duration: c.count.swap }, t).to(dots[i - 1], { scale: 1, opacity: 0.35, duration: c.count.swap }, t);
+    tl.fromTo(nums[i], { yPercent: i ? 100 : 0 }, { yPercent: 0, duration: c.count.swap, immediateRender: true }, t)
+      .fromTo(dots[i], { scale: 1, opacity: 0.35 }, { scale: 1.6, opacity: 1, duration: c.count.swap, immediateRender: true }, t);
+
+    // Props: in from their own side, idle, then out with the card.
+    const p = c.props;
+    const sugar = sets[i].querySelector('.prop--sugar');
+    gsap.utils.toArray<HTMLElement>(sets[i].children).forEach((el, j) => {
+      const d = parseFloat(el.dataset.depth!);
+      const side = parseFloat(el.style.left) > 50 ? 1 : -1;
+      const r = parseFloat(el.style.getPropertyValue('--r'));
+      const top = parseFloat(el.style.top); // % of the scene, which is one screen tall
+      const tin = t - p.lead + j * p.stagger;
+      tl.fromTo(
+        el,
+        { x: vw(side * p.fly * d), y: vh(8 * d), rotation: r + side * 120, autoAlpha: 0 },
+        { x: 0, y: 0, rotation: r, autoAlpha: 1, duration: p.in, ease: 'back.out(1.3)', immediateRender: true },
+        tin,
+      ).to(el, { y: vh(-3 * d), rotation: r + side * 8, duration: out - (tin + p.in), ease: 'sine.inOut' }, tin + p.in);
+      if (sugar) {
+        // Struck out, then they drop.
+        const cross = el.querySelector('.prop__cross');
+        if (cross) tl.fromTo(cross, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: p.cross, ease: 'back.out(2)', immediateRender: true }, t + p.crossAt + j * p.stagger);
+        tl.to(el, { y: vh(120 - top), rotation: r + side * 90, duration: k.outDuration, ease: 'power2.in' }, out + j * p.stagger * 0.5);
+      } else {
+        // Clear off the top whatever the start height; the deeper ones lag a little (parallax).
+        tl.to(el, { y: vh(-(top + 20)), rotation: r - side * 40, duration: k.outDuration * (1.15 - d * 0.15), ease: 'power2.in' }, out + j * p.stagger * 0.5);
+      }
+      tl.set(el, { autoAlpha: 0 }, out + k.outDuration * 1.2 + j * p.stagger * 0.5);
+    });
+  });
 }

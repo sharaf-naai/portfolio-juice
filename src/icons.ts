@@ -62,3 +62,22 @@ export const icons = {
   search: `<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13 L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
   pin: `<svg viewBox="0 0 20 24" width="16" height="20" aria-hidden="true"><path d="M10 23 C 5 16, 2 12, 2 8.5 A8 8 0 1 1 18 8.5 C 18 12, 15 16, 10 23 Z" fill="currentColor"/><circle cx="10" cy="8.5" r="3" fill="var(--cream)"/></svg>`,
 };
+
+/**
+ * Cartoon props for the feature cards (features.ts), in the fruit's style: flat colour, one
+ * highlight, ink outline. Each is a square-ish viewBox so the layout can size them by width.
+ */
+const INK = 'stroke="#3A1A12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+export const propArt = {
+  // An orange segment: peel rim, pale pith, juicy flesh with a couple of sacs.
+  segment: `<svg viewBox="0 0 120 80"><path d="M8 66 C 20 10, 100 10, 112 66 Q 60 80 8 66 Z" fill="#F08A24" ${INK}/><path d="M20 62 C 30 24, 90 24, 100 62 Q 60 72 20 62 Z" fill="#FFB347"/><path d="M42 52 q 6 -16 14 -20 M70 50 q -2 -14 6 -20" fill="none" stroke="#FFD58A" stroke-width="5" stroke-linecap="round"/><path d="M30 40 q 8 -12 18 -16" fill="none" stroke="#FFF3DA" stroke-width="6" stroke-linecap="round"/></svg>`,
+  // A four-point sparkle.
+  sparkle: `<svg viewBox="0 0 100 100"><path d="M50 4 C 55 36 64 45 96 50 C 64 55 55 64 50 96 C 45 64 36 55 4 50 C 36 45 45 36 50 4 Z" fill="#FFD25A" ${INK}/><path d="M50 22 C 52 38 54 42 60 46" fill="none" stroke="#FFF3DA" stroke-width="5" stroke-linecap="round"/></svg>`,
+  // An ice cube, seen slightly from above.
+  ice: `<svg viewBox="0 0 100 100"><path d="M14 30 L 50 14 L 88 28 L 86 72 L 50 90 L 14 74 Z" fill="#CFEAF4" ${INK}/><path d="M14 30 L 50 44 L 88 28 L 50 14 Z" fill="#EAF7FB" ${INK}/><path d="M50 44 V 90" fill="none" ${INK}/><path d="M24 44 L 24 62 M 32 36 l 12 -5" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></svg>`,
+  // A frost flake.
+  flake: `<svg viewBox="0 0 100 100"><g fill="none" stroke="#3A1A12" stroke-width="11" stroke-linecap="round"><path d="M50 8 V92 M14 29 L86 71 M14 71 L86 29"/></g><g fill="none" stroke="#BFE3F0" stroke-width="5" stroke-linecap="round"><path d="M50 8 V92 M14 29 L86 71 M14 71 L86 29 M40 16 L50 26 L60 16 M40 84 L50 74 L60 84"/></g></svg>`,
+  // A sugar cube, with the cross that strikes it out (features.ts draws the cross on).
+  sugar: `<svg viewBox="0 0 100 100"><path d="M16 34 L 50 18 L 86 32 L 84 70 L 50 88 L 16 72 Z" fill="#E9E0D5" ${INK}/><path d="M16 34 L 50 48 L 86 32 L 50 18 Z" fill="#FFFFFF" ${INK}/><path d="M50 48 V 88" fill="none" ${INK}/><g fill="#D6CABB"><circle cx="30" cy="58" r="2.6"/><circle cx="38" cy="68" r="2.2"/><circle cx="64" cy="62" r="2.6"/><circle cx="72" cy="52" r="2.2"/><circle cx="46" cy="30" r="2.2"/><circle cx="60" cy="34" r="2.6"/></g><g class="prop__cross" fill="none" stroke="#E8622C" stroke-width="8" stroke-linecap="round"><path d="M18 18 L 82 86"/><path d="M82 18 L 18 86"/></g></svg>`,
+};
+export type PropArt = keyof typeof propArt | 'orange' | 'slice';
