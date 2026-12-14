@@ -58,7 +58,7 @@ src/styles/             tokens.css, base.css, one css file per section
 - **Palette (`tokens.css`):**
   - `--pulp: #F4A36C`: hero background
   - `--cream: #FBEFE6`: background for the light sections
-  - `--ink: #3A1A12`: text and the marquee band
+  - `--ink: #3A1A12`: text and outlines
   - `--peel: #E8622C`: accent and the second headline line
   - `--line: #FFFFFF`: ring and wavy line
   - Liquid colours: Orange `#F08A24`, Mojito `#B4D46A`, Grape `#6E2A5E`
