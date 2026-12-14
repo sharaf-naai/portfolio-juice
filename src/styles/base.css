@@ -91,4 +91,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   .show > .features { pointer-events: none; }
   .show > .hero { background: var(--pulp); z-index: 6; }
   .show > .band { z-index: 7; pointer-events: none; }
+  /* The travelling bottle flies over the hero and the bands; cards and notes still overlap it. */
+  .show .features__bottle { z-index: 8; }
+  .show .features__cards,
+  .show .features__note { z-index: 9; }
 }

@@ -1,9 +1,13 @@
 // Single source of truth for all copy, stats and flavour data.
 import sequences from './sequences.json';
 
-/** Encoded Blender still if `npm run frames` has produced one, else the placeholder art. */
-const still = (id: string, placeholder: string): string =>
-  (sequences.stills as Record<string, { src: string }>)[id]?.src ?? placeholder;
+type Still = { src: string; width: number; height: number; blur?: string };
+const stills = sequences.stills as Record<string, Still>;
+/** Encoded Blender still (scripts/encode-frames.mjs). */
+const still = (id: string): string => stills[id].src;
+
+/** Every bottle image shares one crop, so one size: use it for width/height and aspect ratios. */
+export const bottleImage = { width: stills.orange.width, height: stills.orange.height, blur: stills.orange.blur };
 
 export type FlavourId = 'orange' | 'mojito' | 'grape';
 
@@ -20,19 +24,19 @@ export const flavours: Record<FlavourId, Flavour> = {
   orange: {
     id: 'orange',
     name: 'Orange',
-    still: still('orange', '/img/placeholder/bottle-orange.png'),
+    still: still('orange'),
   },
   mojito: {
     id: 'mojito',
     name: 'Mojito',
     label: 'Mojito',
-    still: still('mojito', '/img/placeholder/bottle-mint-lemon.png'),
+    still: still('mojito'),
   },
   grape: {
     id: 'grape',
     name: 'Grape',
     label: 'Grape',
-    still: still('grape', '/img/placeholder/bottle-mango.png'),
+    still: still('grape'),
   },
 };
 

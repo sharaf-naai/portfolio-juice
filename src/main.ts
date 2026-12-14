@@ -16,8 +16,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 import { renderHero, heroIntro, heroIdle } from './sections/hero';
-import { renderBand, addIntro, bandConfig } from './sections/band';
-import { renderFeatures, addFeatures, mountBottle } from './sections/features';
+import { renderBand, addIntro } from './sections/band';
+import { renderFeatures, addFeatures, mountBottle, featuresConfig } from './sections/features';
+import { bottleImage } from './content';
 import { renderLineup, lineupIdle } from './sections/lineup';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,6 +32,9 @@ const motionConfig = {
   /** Scroll choreography runs only here. Mobile and reduced motion come in phase 6. */
   choreography: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
 };
+
+// Every bottle image shares one crop: CSS sizes bottles from its aspect ratio.
+document.documentElement.style.setProperty('--bottle-h', String(bottleImage.height / bottleImage.width));
 
 // Every scene is stacked in one pinned layer and choreographed on one timeline.
 const app = document.getElementById('app')!;
@@ -52,6 +56,9 @@ let show: ScrollTrigger | undefined;
 function build() {
   mm = gsap.matchMedia();
   mm.add(motionConfig.choreography, () => {
+    // One bottle travels through every scene: it stands in for the hero's own bottle image,
+    // which stays in the layout as the slot the travelling bottle is measured from.
+    gsap.set('.hero__bottle', { autoAlpha: 0 });
     const heroFloat = heroIdle();
     const fruitIdle = lineupIdle();
     let lineupAt = Infinity;
@@ -68,7 +75,10 @@ function build() {
         // Idle loops only run while their scene is on screen.
         onUpdate: () => {
           const t = tl.time();
-          toggle(heroFloat, t < bandConfig.hero.duration);
+          const { flight, floatFade } = featuresConfig.bottle;
+          const float = gsap.utils.clamp(0, 1, 1 - (t - flight.at) / floatFade);
+          toggle(heroFloat.tween, float > 0);
+          heroFloat.fade(float);
           fruitIdle.forEach((a) => toggle(a, t > lineupAt));
         },
       },
@@ -76,9 +86,13 @@ function build() {
 
     addFeatures(tl, addIntro(tl));
     lineupAt = tl.labels.lineup;
-    heroFloat.play();
+    heroFloat.tween.play();
     show = tl.scrollTrigger;
-    return () => (show = undefined);
+    return () => {
+      show = undefined;
+      heroFloat.tween.kill();
+      gsap.set('.bottle__float', { clearProps: 'transform' }); // quickSetter writes aren't reverted
+    };
   });
 }
 

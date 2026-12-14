@@ -89,7 +89,7 @@ Timings are relative. Tune them against `reference/frames/`. Each scene is a pin
 - The handwritten note "why people love it" fades in.
 
 ### 3. Features (cream background, pinned, the longest scene)
-- The bottle **flies in from the bottom right**, tilted about 35° with motion blur feel (scale up and a slight blur that clears). It settles near the centre, upright.
+- **One bottle travels through every scene (changed by Sharaf):** the hero's bottle itself leaves its slot as the hero slides away, does one end-over-end flip while zooming toward the viewer (motion-blur feel: a pre-blurred copy fades in at full speed and clears), and settles near the centre, upright.
 - While pinned, scrolling **turns the bottle about 180–360° around its vertical axis** using the image sequence, plus slight position drift left and right.
 - **Four feature cards**, one at a time, alternating sides and overlapping the bottle a little. Each is a rounded `--pulp` card with a small line-drawn smiley icon, a condensed uppercase title and two lines of body text. Each slides and rotates in (about 4°) and leaves upward.
   1. MORE FRUIT

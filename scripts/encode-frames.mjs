@@ -1,9 +1,13 @@
 // Encode Blender PNG output for the web.
 //
-//   assets-src/render/orange/turn_001…096.png  →  public/seq/orange/d_000….webp (desktop, 800 px)
-//                                                public/seq/orange/m_000….webp (mobile, 480 px)
+//   assets-src/render/orange/turn_001…096.png  →  public/seq/orange/d_000….webp (desktop, 500 px)
+//                                                public/seq/orange/m_000….webp (mobile, 300 px)
 //                                                (+ .avif for both when AVIF is smaller overall)
 //   assets-src/render/<flavour>/still.png      →  public/img/bottle-<flavour>.webp (lineup / hero stills)
+//                                                public/img/bottle-orange-blur.webp (fake motion blur for the fly-in)
+//
+// Every image is cropped to the same box: the union of the bottle's silhouette over all renders,
+// padded, and centred on the turn axis, so nothing is cut off and the bottle never shifts sideways.
 //   (node scripts/encode-frames.mjs --stills: stills only)
 //   src/sequences.json                          ←  frame counts, sizes, formats, and a tiny blurred
 //                                                  placeholder (base64) for instant first paint
@@ -16,10 +20,12 @@ import sharp from 'sharp';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const config = {
   sequences: ['orange'],
-  sizes: { d: 800, m: 480 },
+  sizes: { d: 500, m: 300 }, // capped at the crop width: never upscaled
+  crop: { alpha: 8, pad: 24 }, // source px around the silhouette
+  blur: { width: 160, sigma: 4, quality: 60 },
   webp: { quality: 70, alphaQuality: 70, effort: 6, smartSubsample: true },
   avif: { quality: 55, effort: 6 },
-  stillWidth: 800,
+  stillWidth: 500,
   placeholderWidth: 24,
   budget: { frameKB: 45, sequenceMB: 4.5 },
 };
@@ -32,6 +38,42 @@ const manifestPath = `${root}src/sequences.json`;
 const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
 const manifest = { sequences: stillsOnly ? previous.sequences ?? {} : {} };
 
+const renders = `${root}assets-src/render`;
+const pngs = (id) => (existsSync(`${renders}/${id}`) ? readdirSync(`${renders}/${id}`).filter((f) => f.endsWith('.png')).map((f) => `${renders}/${id}/${f}`) : []);
+
+/** The shared crop box: union of every render's silhouette, padded, symmetric about the turn axis. */
+async function cropBox() {
+  let l = Infinity, t = Infinity, r = -1, b = -1, W = 0, H = 0;
+  for (const file of ['orange', 'mojito', 'grape'].flatMap(pngs)) {
+    // A frame Blender is still writing can't be read yet: skip it (every render shares one geometry).
+    const res = await sharp(file).extractChannel(3).raw().toBuffer({ resolveWithObject: true }).catch(() => null);
+    if (!res) continue;
+    const { data, info } = res;
+    W = info.width;
+    H = info.height;
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        if (data[row + x] <= config.crop.alpha) continue;
+        if (x < l) l = x;
+        if (x > r) r = x;
+        if (y < t) t = y;
+        if (y > b) b = y;
+      }
+    }
+  }
+  const p = config.crop.pad;
+  const half = Math.ceil(Math.max(W / 2 - l, r + 1 - W / 2)) + p;
+  const left = Math.max(0, W / 2 - half);
+  const top = Math.max(0, t - p);
+  const width = Math.min(W, half * 2);
+  const height = Math.min(H - top, b + 1 + p - top) & ~1;
+  return { left, top, width, height };
+}
+const crop = await cropBox();
+console.log('crop', crop);
+const cropped = (file) => sharp(file).extract(crop);
+
 for (const id of stillsOnly ? [] : config.sequences) {
   const src = `${root}assets-src/render/${id}`;
   const frames = readdirSync(src).filter((f) => /^turn_\d+\.png$/.test(f)).sort();
@@ -40,13 +82,12 @@ for (const id of stillsOnly ? [] : config.sequences) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
-  const meta = await sharp(`${src}/${frames[0]}`).metadata();
   const totals = { webp: { d: 0, m: 0 }, avif: { d: 0, m: 0 } };
   let maxD = 0;
   for (const [i, f] of frames.entries()) {
     const n = String(i).padStart(3, '0');
     for (const [k, w] of Object.entries(config.sizes)) {
-      const base = sharp(`${src}/${f}`).resize({ width: w });
+      const base = cropped(`${src}/${f}`).resize({ width: Math.min(w, crop.width) });
       const webp = await base.clone().webp(config.webp).toBuffer();
       const avif = await base.clone().avif(config.avif).toBuffer();
       writeFileSync(`${out}/${k}_${n}.webp`, webp);
@@ -63,7 +104,7 @@ for (const id of stillsOnly ? [] : config.sequences) {
   const useAvif = totals.avif.d < totals.webp.d;
   if (!useAvif) for (const f of readdirSync(out)) if (f.endsWith('.avif')) rmSync(`${out}/${f}`);
 
-  const placeholder = await sharp(`${src}/${frames[0]}`)
+  const placeholder = await cropped(`${src}/${frames[0]}`)
     .resize({ width: config.placeholderWidth })
     .webp({ quality: 40, alphaQuality: 50 })
     .toBuffer();
@@ -72,8 +113,8 @@ for (const id of stillsOnly ? [] : config.sequences) {
     count: frames.length,
     path: `/seq/${id}/`,
     formats: useAvif ? ['avif', 'webp'] : ['webp'],
-    width: meta.width,
-    height: meta.height,
+    width: crop.width,
+    height: crop.height,
     sizes: config.sizes,
     placeholder: `data:image/webp;base64,${placeholder.toString('base64')}`,
   };
@@ -100,13 +141,24 @@ for (const id of ['orange', 'mojito', 'grape']) {
     console.warn(`skip still ${id}: ${src} missing`);
     continue;
   }
-  const buf = await sharp(src).resize({ width: config.stillWidth }).webp(config.webp).toBuffer();
+  const buf = await cropped(src).resize({ width: Math.min(config.stillWidth, crop.width) }).webp(config.webp).toBuffer();
   writeFileSync(`${root}public/img/bottle-${id}.webp`, buf);
   const m = await sharp(buf).metadata();
   stills[id] = { src: `/img/bottle-${id}.webp`, width: m.width, height: m.height };
   console.log(`still ${id}: ${kb(buf.length)} KB`);
 }
 manifest.stills = stills;
+
+// A pre-blurred front view. It fades in over the bottle while it flies, standing in for
+// filter: blur (banned on large elements while scrolling).
+if (stills.orange) {
+  const b = config.blur;
+  const small = await cropped(`${renders}/orange/turn_001.png`).resize({ width: b.width }).png().toBuffer();
+  const buf = await sharp(small).blur(b.sigma).webp({ quality: b.quality, alphaQuality: b.quality }).toBuffer();
+  writeFileSync(`${root}public/img/bottle-orange-blur.webp`, buf);
+  stills.orange.blur = '/img/bottle-orange-blur.webp';
+  console.log(`blur still: ${kb(buf.length)} KB`);
+}
 
 writeFileSync(`${root}src/sequences.json`, JSON.stringify(manifest, null, 2) + '\n');
 console.log('wrote src/sequences.json');

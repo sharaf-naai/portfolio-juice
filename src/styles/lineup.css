@@ -50,11 +50,11 @@
   border: 0;
   background: none;
   cursor: pointer;
-  width: calc(var(--u) * 15);
+  width: calc(var(--u) * 10.5);
   transition: transform 0.35s var(--ease-spring);
 }
-.lineup__bottle img { width: 100%; height: auto; }
-.is-side .lineup__bottle { width: calc(var(--u) * 15 * 0.78); }
+.lineup__bottle img { width: 100%; height: auto; aspect-ratio: 1 / var(--bottle-h); }
+.is-side .lineup__bottle { width: calc(var(--u) * 10.5 * 0.78); }
 @media (hover: hover) {
   .lineup__bottle:hover { transform: translateY(-8px); }
 }
@@ -80,8 +80,8 @@
   .lineup { --u: 1.9vw; }
   .lineup__headline { top: 12vh; font-size: 9vw; }
   .lineup__sub { top: calc(12vh + 20vw); font-size: 9vw; }
-  .lineup__bottle { width: 30vw; }
-  .is-side .lineup__bottle { width: calc(30vw * 0.78); }
+  .lineup__bottle { width: 17vw; }
+  .is-side .lineup__bottle { width: calc(17vw * 0.78); }
   .lineup__label { font-size: 16px; }
   .fruit--grape, .fruit--slice { display: none; }
   .fruit { width: 18vw; }

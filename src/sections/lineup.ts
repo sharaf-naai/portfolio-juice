@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { content, flavours } from '../content';
+import { bottleImage, content, flavours } from '../content';
 import { arrowSwoop } from '../icons';
 
 /**
@@ -48,7 +48,7 @@ export function renderLineup(): string {
         return `<li class="lineup__item lineup__item--${id}${side ? ' is-side' : ''}">
         ${fl.label ? `<p class="note lineup__label">${fl.label}${arrowSwoop}</p>` : ''}
         <button class="lineup__bottle" type="button" aria-label="${fl.name}">
-          <img src="${fl.still}" width="500" height="900" alt="" loading="lazy" />
+          <img src="${fl.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />
         </button>
       </li>`;
       })

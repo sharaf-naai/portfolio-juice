@@ -36,21 +36,20 @@
 
 .hero__bottle {
   position: absolute;
-  left: 50%;
   left: 56%;
-  top: 2%;
-  width: 46%;
+  top: 0%;
+  width: 30%;
   transform: translateX(-50%) rotate(var(--tilt));
   transform-origin: 50% 60%;
 }
-.hero__bottle img { width: 100%; height: auto; position: relative; }
+.hero__bottle img { width: 100%; height: auto; aspect-ratio: 1 / var(--bottle-h); position: relative; }
 .hero__shadow,
 .features__bottle .shadow {
   position: absolute;
-  left: 15%;
-  right: 15%;
+  left: -15%;
+  right: -15%;
   bottom: -2%;
-  height: 7%;
+  aspect-ratio: 6 / 1;
   border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 28%, transparent), transparent);
 }

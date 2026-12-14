@@ -7,30 +7,31 @@
         "avif",
         "webp"
       ],
-      "width": 1000,
-      "height": 1800,
+      "width": 516,
+      "height": 1614,
       "sizes": {
-        "d": 800,
-        "m": 480
+        "d": 500,
+        "m": 300
       },
-      "placeholder": "data:image/webp;base64,UklGRgACAABXRUJQVlA4WAoAAAAQAAAAFwAAKgAAQUxQSJIAAAARX6CgbSQUvwNmiIiADflT7IkCHNvajlcxOrO0usxAnSvb1gzMKmnTGa3xDu/74uTeNqL/E0B4W1bbQ7zlBKDeqgDQb9UAGLcmAJJbo/FGfKuS6dBvOXkG6q2I3Ei7VZXphbeSUqnrBkstlTaIOOeg11tTcUMAACZui+hwe8SCOyB+3BHJ/3cWiA/H0pvNMiLuyVZQOCBIAQAAUAcAnQEqGAArAD7tXqpNqaUkIjAVXVEwHYloAL9ZNlwpObY2ZcO70BpOGVud21mwXir6ys5mWtBpA9jn7MdwSv3IAAD+0511kc2tbu5bDH52YmK+ziA/B9iIsKLfZTSGxsALxeAnwHwgV5c3NylwtDGLNWaS/+rjR82PCM1aBbrMGNH8lDxfROIp0tVNBZMcegIGUXeK+94k22hjgK0o2ZEqKn75UBBbw0G1SkIXEjikTCyjKsmm0It7vr99JLw1iyLeGfxHRUYEK5mAUwKShQxBrgDr4oOsOJn3scSIW0WX0gWQzs6qsAkZXuBcWQQ30Vi8uK9E8AckqGbudbAvgzBKSBawZEGhApN+GoFins5hB1lS+71DscdBZ4qRnMljK6SUomP3SSqwzU5Vqxrxxwb1YHZEbASDzeNOU/kUu/DD5tEad0AAAA=="
+      "placeholder": "data:image/webp;base64,UklGRpIDAABXRUJQVlA4WAoAAAAQAAAAFwAASgAAQUxQSP4AAAARX6CgjSQ1dQqY7yEiAm7iv3o4vwOuAECGnXl+r3sxqry5uDJK27Zt20nJq2IbrTOft7MbJ21E/ycA3l00MeEliXgjujdxOhGRgzsV/LkzIZxbERK4MaGCexFWuVdh38C9Ed3vA3vd1d6+Nc093u3u3tVwp1MTE9v+3KI3YpOD04MRmyUnQYjF/txZIGJyOHepIUZVc1OIiNtMYraGGHVhFvR4YcQhXMYIKdUA4JxGdzc3F14bAAp7ytgnC4BOUgfAgywH4Fk2A8432b0hgBRNiSrmRhXroIptUcX+4zn0f9HiR9l/vkEVW0TrxO0d0d3eRLoJwOmKio7W3A3wTlZQOCBuAgAA8AsAnQEqGABLAD7tcK5TKaYkIqNLiTAdiWwAyQQPwqxOIZu3r54CygF/aN9lp6a2aL5NFDrpJHTGJUWTRUxGfR17sSZ3p7xjsiRV0V8k0VNMDVcvDSOu4A5ruYC1cYkWQdXB3fklG8AA/uqHVUv2BTpye6W5zQPZAaD/MbM/v2a//3TfQWeqLxWfzbpHk3Tiev1iKavCCcW5kf3kgRCZvntjjdP4q53Adkpm2122TH0uvzkfDwCwTIqmyTp/mvDC4O3xRsUXg9Kbu9My/bSIMqxaMmYz7krSfwrx931PtDAYZWXC3TxoysdfFxvxv9tvCW+chfVg9a79HkI4Tla3d5ohV8oI05SvOK8PeU9Oqgm1ElSG05X9GQqZfBwFWutc7bfpz0TRNDz+bn1m4ToTZQH2RWpkme/acJsLp2TV3c06aGVzg84Mi6/+jkVGe4yzKdu+EW5ObXnv9IGsvyzXFfGM4cvShYaW761X4502umUJvCaKfMW23iDqSmOnKe775JteJxqFMlXo85okvmWArYypsz9PFTZiwtJBUF/dQwFG5GWXgq2c8p6IreVRsIWa7Ck+xRvEDLcYxQ+ycNvNAu7Uq7lolV4cGidCYh9G+nNQFzrAfibBEQljQVwVNbKOFcOVBvP+6L/EsOBqqVMBFMAt26cLXVyqulYYNqKGmvuPb/fC4Q/S9oDkuZ/q+warKN38sVKyqzc1JayhJiHiiaEAsDnNJr/ym0iqSOc6AJGdL59p6xDw6UZPUQzk0r8M7gtMwkAJPNmq9c5RokoW9brULf/0+iGrponudJFMvPYBJ3jOsJBj+TGEP8AAAA=="
     }
   },
   "stills": {
     "orange": {
       "src": "/img/bottle-orange.webp",
-      "width": 800,
-      "height": 1440
+      "width": 500,
+      "height": 1564,
+      "blur": "/img/bottle-orange-blur.webp"
     },
     "mojito": {
       "src": "/img/bottle-mojito.webp",
-      "width": 800,
-      "height": 1440
+      "width": 500,
+      "height": 1564
     },
     "grape": {
       "src": "/img/bottle-grape.webp",
-      "width": 800,
-      "height": 1440
+      "width": 500,
+      "height": 1564
     }
   }
 }

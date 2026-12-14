@@ -1,5 +1,6 @@
 import gsap from 'gsap';
-import { content, flavours } from '../content';
+import { bottleImage, content, flavours } from '../content';
+import { heroSlot } from './hero';
 import { smiley } from '../icons';
 import { addLineup, lineupConfig } from './lineup';
 import { SequencePlayer, type SequenceInfo } from '../sequence';
@@ -7,8 +8,9 @@ import sequences from '../sequences.json';
 
 /**
  * Scene 3: pinned bottle turn with four feature cards and the wavy line.
- * Scenes 3 → 5 run on one timeline, so the bottle is one element from the moment
- * it flies in until it lands in the lineup. Timings are relative to the start of scene 3.
+ * Scenes 1 → 5 run on one timeline and the bottle is one element throughout: it stands in the
+ * hero's slot, flips into this scene and finally lands in the lineup.
+ * Timings are relative to the start of scene 3, except the flight (see below).
  */
 export const featuresConfig = {
   cardTilt: 4, // deg, resting tilt
@@ -23,9 +25,19 @@ export const featuresConfig = {
     inRotate: 14, // deg, extra tilt while sliding in
   },
   bottle: {
-    at: 0.5,
-    duration: 1.7,
-    from: { x: 45, y: 75, rotation: 35, scale: 1.35 }, // x/y in vw/vh
+    // The flight from the hero slot, timed from the start of the stage (the hero starts to slide
+    // at 0): one end-over-end flip that zooms toward the viewer, then settles upright, centred.
+    flight: {
+      at: 0.1,
+      out: 1.5, // hero slot → zoomed, mid-flip
+      in: 1.8, // zoomed → settled
+      zoom: 1.55, // scale at mid-flip, relative to the settled size
+      midX: 0.25, // fraction of the hero offset still left at mid-flip
+      flip: 360, // deg, ends upright
+    },
+    // Fake motion blur: a pre-blurred still fades in over the bottle at full speed.
+    blur: { peak: 0.85, sharp: 0.45 }, // blurred layer / sharp canvas opacity at mid-flip
+    floatFade: 0.5, // the hero's idle float fades out over this long once the flight starts
     drift: 6, // design units (--u) toward the side opposite the card
   },
   wave: { at: 0, duration: 9 },
@@ -57,11 +69,14 @@ export function renderFeatures(): string {
   <div class="features__bottle">
     <div class="features__drift">
       <div class="shadow"></div>
-      ${
-        turn
-          ? `<canvas class="features__canvas" width="500" height="900" role="img" aria-label="A bottle of Jouci ${flavours.orange.name} turning"></canvas>`
-          : `<img class="features__canvas" src="${flavours.orange.still}" width="500" height="900" alt="" loading="lazy" />`
-      }
+      <div class="bottle__float">
+        ${
+          turn
+            ? `<canvas class="features__canvas" width="${bottleImage.width}" height="${bottleImage.height}" role="img" aria-label="A bottle of Jouci ${flavours.orange.name} turning"></canvas>`
+            : `<img class="features__canvas" src="${flavours.orange.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />`
+        }
+        ${bottleImage.blur ? `<img class="bottle__blur" src="${bottleImage.blur}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" decoding="async" />` : ''}
+      </div>
     </div>
   </div>
 
@@ -88,7 +103,6 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   const c = featuresConfig;
   // Mirrors the CSS design unit: --u = min(1vw, 1.8vh).
   const u = () => Math.min(window.innerWidth / 100, window.innerHeight * 0.018);
-  const vw = (n: number) => () => (window.innerWidth * n) / 100;
   const vh = (n: number) => () => (window.innerHeight * n) / 100;
 
   tl.addLabel('features', at);
@@ -97,14 +111,36 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   // pathLength is 1000 (not 1) because GSAP rounds px values.
   tl.fromTo('.features__wave path', { strokeDashoffset: 1000, strokeDasharray: 1000 }, { strokeDashoffset: 0, duration: c.wave.duration }, at + c.wave.at);
 
-  // Bottle flies in from the bottom right, tilted, and settles upright.
+  // The bottle leaves the hero slot, flips end over end while zooming toward the viewer,
+  // and settles upright at the centre.
   const b = c.bottle;
+  const f = b.flight;
+  const bottle = document.querySelector<HTMLElement>('.features__bottle')!;
+  const from = () => {
+    const h = heroSlot();
+    return {
+      x: h.cx - (bottle.offsetLeft + bottle.offsetWidth / 2),
+      y: h.cy - (bottle.offsetTop + bottle.offsetHeight / 2),
+      scale: h.width / bottle.offsetWidth,
+      rotation: h.tilt,
+    };
+  };
+  const mid = f.at + f.out;
+  const settled = mid + f.in;
   tl.fromTo(
-    '.features__bottle',
-    { x: vw(b.from.x), y: vh(b.from.y), rotation: b.from.rotation, scale: b.from.scale },
-    { x: 0, y: 0, rotation: 0, scale: 1, duration: b.duration, ease: 'power3.out', immediateRender: true },
-    at + b.at,
-  );
+    bottle,
+    { x: () => from().x, y: () => from().y, scale: () => from().scale, rotation: () => from().rotation },
+    { x: () => from().x * f.midX, y: 0, scale: f.zoom, rotation: () => (from().rotation + f.flip) / 2, duration: f.out, ease: 'sine.in', immediateRender: true },
+    f.at,
+  )
+    .to(bottle, { x: 0, y: 0, scale: 1, rotation: f.flip, duration: f.in, ease: 'power2.out' }, mid)
+    // Motion blur and shadow: blurred at full speed, the contact shadow only while grounded.
+    .fromTo('.bottle__blur', { autoAlpha: 0 }, { autoAlpha: b.blur.peak, duration: f.out, ease: 'power2.in', immediateRender: true }, f.at)
+    .to('.bottle__blur', { autoAlpha: 0, duration: f.in * 0.7, ease: 'power2.out' }, mid)
+    .fromTo('.features__canvas', { autoAlpha: 1 }, { autoAlpha: b.blur.sharp, duration: f.out, ease: 'power2.in', immediateRender: true }, f.at)
+    .to('.features__canvas', { autoAlpha: 1, duration: f.in * 0.7, ease: 'power2.out' }, mid)
+    .fromTo('.features__bottle .shadow', { autoAlpha: 1 }, { autoAlpha: 0, duration: f.out * 0.3, immediateRender: true }, f.at)
+    .to('.features__bottle .shadow', { autoAlpha: 1, duration: f.in * 0.4 }, settled - f.in * 0.4);
 
   // Cards: one at a time, alternating sides. The bottle drifts away from each card.
   const cards = gsap.utils.toArray<HTMLElement>('.card');
@@ -125,7 +161,7 @@ export function addFeatures(tl: gsap.core.Timeline, at: number): void {
   const cardsEnd = at + k.first + (cards.length - 1) * k.gap + k.inDuration + k.hold + k.outDuration;
 
   // The 360° turn runs from the moment the bottle settles until the last card leaves.
-  tl.fromTo(bottleTurn, { progress: 0 }, { progress: 1, duration: cardsEnd - (at + b.at + b.duration), onUpdate: () => player?.setProgress(bottleTurn.progress) }, at + b.at + b.duration);
+  tl.fromTo(bottleTurn, { progress: 0 }, { progress: 1, duration: cardsEnd - settled, onUpdate: () => player?.setProgress(bottleTurn.progress) }, settled);
 
   tl.fromTo('.features__note', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: c.note.duration }, at + c.note.in)
     .to('.features__note', { autoAlpha: 0, duration: c.note.duration }, at + c.note.out)
