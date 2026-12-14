@@ -9,6 +9,7 @@
 // Every image is cropped to the same box: the union of the bottle's silhouette over all renders,
 // padded, and centred on the turn axis, so nothing is cut off and the bottle never shifts sideways.
 //   (node scripts/encode-frames.mjs --stills: stills only)
+//   assets-src/render/fruit/<id>.png           →  public/img/fruit-<id>.webp (lineup cutouts, trimmed)
 //   src/sequences.json                          ←  frame counts, sizes, formats, and a tiny blurred
 //                                                  placeholder (base64) for instant first paint
 //
@@ -26,6 +27,7 @@ const config = {
   webp: { quality: 70, alphaQuality: 70, effort: 6, smartSubsample: true },
   avif: { quality: 55, effort: 6 },
   stillWidth: 500,
+  fruitWidth: 360, // px: the largest fruit shows ~10 design units wide, so this covers 2x screens
   placeholderWidth: 24,
   budget: { frameKB: 45, sequenceMB: 4.5 },
 };
@@ -180,6 +182,20 @@ if (stills.orange) {
   console.log(`solid still: ${kb(solid.length)} KB`);
 
 }
+
+// Fruit cutouts for the lineup, trimmed to their edges.
+const fruit = {};
+for (const id of ['orange', 'slice', 'grape', 'lime']) {
+  const src = `${renders}/fruit/${id}.png`;
+  if (!existsSync(src)) continue;
+  const trimmed = await sharp(src).trim({ threshold: 1 }).png().toBuffer();
+  const buf = await sharp(trimmed).resize({ width: config.fruitWidth, height: config.fruitWidth, fit: 'inside' }).webp({ ...config.webp, quality: 82, alphaQuality: 90 }).toBuffer();
+  writeFileSync(`${root}public/img/fruit-${id}.webp`, buf);
+  const m = await sharp(buf).metadata();
+  fruit[id] = { src: `/img/fruit-${id}.webp`, width: m.width, height: m.height };
+  console.log(`fruit ${id}: ${kb(buf.length)} KB`);
+}
+manifest.fruit = fruit;
 
 writeFileSync(`${root}src/sequences.json`, JSON.stringify(manifest, null, 2) + '\n');
 console.log('wrote src/sequences.json');

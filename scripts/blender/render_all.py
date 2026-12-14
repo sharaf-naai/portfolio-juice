@@ -110,6 +110,7 @@ def render_fruit(fruit_id, args):
     fruit.build(fruit_id)
     studio.setup(args.samples, args.scale)
     fruit.soften_lights()
+    fruit.render_settings()
     s = bpy.context.scene
     s.render.resolution_x = s.render.resolution_y = FRUIT_SIZE
     fruit.frame()

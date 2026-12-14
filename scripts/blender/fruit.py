@@ -1,4 +1,4 @@
-"""Procedural fruit for the lineup: orange, half orange slice, grape cluster, lime with a mint leaf.
+"""Procedural cartoon fruit for the lineup: orange, half orange slice, grape cluster, lime with a mint leaf.
 
 Each fruit is built around the studio's target point (so the bottle's lights apply unchanged),
 framed by its own camera and rendered as a square cutout with alpha.
@@ -11,20 +11,19 @@ import bpy
 import bmesh
 from mathutils import Vector
 
-from common import mm, hex_rgba, catmull_rom, lathe
+from common import mm, hex_rgba, catmull_rom, lathe, tokens
 
 CENTRE_Z = 104.4  # studio.CAMERA['target_z']: the lights aim here
 
 FRUIT = {
-    'orange': {'radius': 38, 'squash': 0.94, 'peel': '#FF8A00', 'pores': 900, 'pore_depth': 0.25},
-    'slice': {'radius': 36, 'thick': 9, 'rind': 0.07, 'pith': 0.045, 'segments': 11,
-              'peel': '#FF8A00', 'flesh': '#F27A0C', 'pith_col': '#FFF1D6'},
-    'grape': {'count': 26, 'r': 9.5, 'height': 95, 'top_radius': 30, 'skin': '#4A1840', 'bloom': '#B9A6C8'},
-    'lime': {'radius': 29, 'length': 1.12, 'peel': '#5E9A2C', 'pores': 1100, 'pore_depth': 0.25,
-             'leaf': '#2F6B26', 'leaf_len': 46},
+    'orange': {'radius': 38, 'squash': 0.94, 'peel': '#FF9420', 'stem': '#6E8B2A'},
+    'slice': {'radius': 36, 'thick': 9, 'rind': 0.08, 'pith': 0.05, 'segments': 10,
+              'peel': '#FF9420', 'flesh': '#FFA62E', 'pith_col': '#FFF3DC'},
+    'grape': {'count': 30, 'r': 9.5, 'height': 95, 'top_radius': 30, 'skin': '#7A2E6A', 'stem': '#7A5A2E'},
+    'lime': {'radius': 29, 'length': 1.12, 'peel': '#7CC242', 'leaf': '#3E9A3A', 'vein': '#7CCB5E', 'leaf_len': 46},
 }
 
-# The bottle's studio, softened: its strong back rims are for glass edges and put a white halo on fruit.
+# The bottle's studio, softened: its strong back rims are for glass edges, not fruit.
 LIGHT = {'rim': 0.15, 'key': 1.1}
 
 
@@ -34,13 +33,25 @@ def soften_lights():
             ob.data.energy *= LIGHT['rim'] if ob.name.startswith('rim') else LIGHT['key']
 
 
-# --- Shader helpers ------------------------------------------------------------
+# --- Toon shading ---------------------------------------------------------------
+# Cartoon look (Sharaf's call): flat colour bands from the real lighting (Shader to RGB, EEVEE),
+# a hard highlight, and an ink outline (inverted hull). Colours in Standard view, so they match
+# the site's palette exactly.
+
+TOON = {
+    'bands': [(0.0, 0.66), (0.22, 0.84), (0.55, 1.0)],  # (light level, brightness) steps
+    # A cartoon highlight: one hard spot where the surface faces halfway between key light and camera.
+    'shine': {'size': 0.982, 'amount': 0.75, 'key': (-480, -420, 226)},  # cos of the spot's radius; key dir
+    'outline': {'thickness': 1.3, 'colour': 'ink'},  # mm, tokens.css colour
+}
+
 
 def _mat(name):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
-    return m, nt, nt.nodes['Principled BSDF']
+    nt.nodes.remove(nt.nodes['Principled BSDF'])
+    return m, nt
 
 
 def _node(nt, kind, **inputs):
@@ -50,7 +61,7 @@ def _node(nt, kind, **inputs):
     return n
 
 
-def _math(nt, op, a=None, b=None, value=None):
+def _math(nt, op, a=None, b=None):
     n = nt.nodes.new('ShaderNodeMath')
     n.operation = op
     for i, src in enumerate((a, b)):
@@ -63,161 +74,154 @@ def _math(nt, op, a=None, b=None, value=None):
     return n.outputs[0]
 
 
-def _mix_rgb(nt, fac, a, b):
+def _mix_rgb(nt, fac, a, b, blend='MIX'):
     """Colour mix; sockets looked up by type, since the Mix node's socket order varies by version."""
     n = nt.nodes.new('ShaderNodeMix')
     n.data_type = 'RGBA'
+    n.blend_type = blend
     ins = [i for i in n.inputs if i.type == 'RGBA']
     for sock, val in zip(ins, (a, b)):
         if isinstance(val, tuple):
             sock.default_value = val
         else:
             nt.links.new(val, sock)
-    nt.links.new(fac, n.inputs['Factor'])
+    if isinstance(fac, (int, float)):
+        n.inputs['Factor'].default_value = fac
+    else:
+        nt.links.new(fac, n.inputs['Factor'])
     return next(o for o in n.outputs if o.type == 'RGBA')
 
 
-def _bump(nt, p, height, strength, distance):
-    b = _node(nt, 'ShaderNodeBump', Strength=strength, Distance=distance)
-    nt.links.new(height, b.inputs['Height'])
-    nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
-    return b
+def _lightness(nt, shader_node):
+    s2r = nt.nodes.new('ShaderNodeShaderToRGB')
+    nt.links.new(shader_node.outputs[0], s2r.inputs[0])
+    bw = nt.nodes.new('ShaderNodeRGBToBW')
+    nt.links.new(s2r.outputs['Color'], bw.inputs[0])
+    return bw.outputs[0]
 
 
-def citrus_peel(name, colour, pores, depth):
-    """Waxy citrus peel: oil-gland pores (Voronoi dimples), mottled colour, a little subsurface."""
-    m, nt, p = _mat(name)
-    coord = nt.nodes.new('ShaderNodeTexCoord')
-    vor = _node(nt, 'ShaderNodeTexVoronoi', Scale=pores, Randomness=0.9)
-    nt.links.new(coord.outputs['Object'], vor.inputs['Vector'])
-    noise = _node(nt, 'ShaderNodeTexNoise', Scale=60.0, Detail=6.0, Roughness=0.6)
-    nt.links.new(coord.outputs['Object'], noise.inputs['Vector'])
+def toon(name, colour):
+    """A toon material. `colour` is a hex string or a function (node tree -> colour socket)."""
+    m, nt = _mat(name)
+    base = (lambda t: hex_rgba(colour)) if isinstance(colour, str) else colour
+    col = base(nt)
 
-    # Pores: the cell centres sink. Height = distance to the nearest gland, eased.
-    pore = _math(nt, 'POWER', vor.outputs['Distance'], 0.6)
-    height = _math(nt, 'ADD', pore, _math(nt, 'MULTIPLY', noise.outputs['Fac'], 0.35))
-    _bump(nt, p, height, 0.4, mm(depth))
-
-    # Mottled colour: slightly darker in the pores and in low-frequency blotches.
-    base = hex_rgba(colour)
+    diffuse = nt.nodes.new('ShaderNodeBsdfDiffuse')
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = tuple(c * 0.8 for c in base[:3]) + (1,)
-    ramp.color_ramp.elements[1].color = base
-    ramp.color_ramp.elements[0].position = 0.25
-    blotch = _node(nt, 'ShaderNodeTexNoise', Scale=9.0, Detail=3.0)
-    nt.links.new(coord.outputs['Object'], blotch.inputs['Vector'])
-    mix = _math(nt, 'MULTIPLY', _math(nt, 'ADD', pore, 0.4), _math(nt, 'ADD', blotch.outputs['Fac'], 0.5))
-    nt.links.new(mix, ramp.inputs['Fac'])
-    nt.links.new(ramp.outputs['Color'], p.inputs['Base Color'])
+    ramp.color_ramp.interpolation = 'CONSTANT'
+    els = ramp.color_ramp.elements
+    while len(els) < len(TOON['bands']):
+        els.new(0.5)
+    for el, (pos, v) in zip(els, TOON['bands']):
+        el.position = pos
+        el.color = (v, v, v, 1)
+    nt.links.new(_lightness(nt, diffuse), ramp.inputs['Fac'])
+    shaded = _mix_rgb(nt, 1.0, col, ramp.outputs['Color'], 'MULTIPLY')
 
-    p.inputs['Roughness'].default_value = 0.48
-    p.inputs['Subsurface Weight'].default_value = 0.15
-    p.inputs['Subsurface Radius'].default_value = (1.0, 0.4, 0.1)
-    p.inputs['Subsurface Scale'].default_value = mm(1.0)
-    p.inputs['Coat Weight'].default_value = 0.1  # citrus wax
-    p.inputs['Coat Roughness'].default_value = 0.4
+    sh = TOON['shine']
+    key = Vector(sh['key']).normalized()
+    half = (key + Vector((0, -1, 0))).normalized()  # the camera looks along +Y
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    dot = nt.nodes.new('ShaderNodeVectorMath')
+    dot.operation = 'DOT_PRODUCT'
+    nt.links.new(geo.outputs['Normal'], dot.inputs[0])
+    dot.inputs[1].default_value = half
+    spot = _math(nt, 'MULTIPLY', _math(nt, 'GREATER_THAN', dot.outputs['Value'], sh['size']), sh['amount'])
+    final = _mix_rgb(nt, spot, shaded, (1, 1, 1, 1))
+
+    em = nt.nodes.new('ShaderNodeEmission')
+    nt.links.new(final, em.inputs['Color'])
+    nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
     return m
 
 
-def simple(name, colour, roughness=0.6, subsurface=0.0, sheen=0.0):
-    m, nt, p = _mat(name)
-    p.inputs['Base Color'].default_value = hex_rgba(colour)
-    p.inputs['Roughness'].default_value = roughness
-    p.inputs['Subsurface Weight'].default_value = subsurface
-    p.inputs['Sheen Weight'].default_value = sheen
+def ink_material():
+    m, nt = _mat('ink')
+    em = _node(nt, 'ShaderNodeEmission', Color=hex_rgba(tokens()[TOON['outline']['colour']]))
+    nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    m.use_backface_culling = True
     return m
 
 
-def slice_flesh(c):
-    """The cut face, in the disc's local XY: rind, pith ring, segments with membranes, juice vesicles."""
-    m, nt, p = _mat('flesh')
-    coord = nt.nodes.new('ShaderNodeTexCoord')
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-    nt.links.new(coord.outputs['Object'], sep.inputs['Vector'])
-    x, y = sep.outputs['X'], sep.outputs['Y']
-    R = mm(c['radius'])
-    d = _math(nt, 'DIVIDE', _math(nt, 'SQRT', _math(nt, 'ADD', _math(nt, 'MULTIPLY', x, x), _math(nt, 'MULTIPLY', y, y))), R)
-    ang = _math(nt, 'DIVIDE', _math(nt, 'ARCTAN2', y, x), math.tau)
-    f = _math(nt, 'FRACT', _math(nt, 'MULTIPLY', ang, c['segments']))
-    edge = _math(nt, 'MINIMUM', f, _math(nt, 'SUBTRACT', 1.0, f))  # 0 on a membrane
-    # Membrane width in mm, constant along the radius.
-    memb = _math(nt, 'LESS_THAN', _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', edge, d), R * math.tau / c['segments'] * 1000), 0.3)
-
-    rind_r = 1 - c['rind']
-    pith_r = rind_r - c['pith']
-    is_rind = _math(nt, 'GREATER_THAN', d, rind_r)
-    is_pith = _math(nt, 'MAXIMUM', _math(nt, 'GREATER_THAN', d, pith_r), _math(nt, 'LESS_THAN', d, 0.1))
-    white = _math(nt, 'MAXIMUM', is_pith, memb)
-
-    vor = _node(nt, 'ShaderNodeTexVoronoi', Scale=420.0, Randomness=1.0)  # juice vesicles
-    nt.links.new(coord.outputs['Object'], vor.inputs['Vector'])
-
-    flesh_col = hex_rgba(c['flesh'])
-    ramp = nt.nodes.new('ShaderNodeValToRGB')  # vesicle shading: darker cell edges
-    ramp.color_ramp.elements[0].color = tuple(v * 0.55 for v in flesh_col[:3]) + (1,)
-    ramp.color_ramp.elements[1].color = flesh_col
-    ramp.color_ramp.elements[1].position = 0.6
-    nt.links.new(vor.outputs['Distance'], ramp.inputs['Fac'])
-
-    col = _mix_rgb(nt, white, ramp.outputs['Color'], hex_rgba(c['pith_col']))
-    col = _mix_rgb(nt, is_rind, col, hex_rgba(c['peel']))
-    nt.links.new(col, p.inputs['Base Color'])
-
-    # Membranes and pith stand slightly proud; vesicles bulge.
-    h = _math(nt, 'ADD', _math(nt, 'MULTIPLY', white, 0.6), _math(nt, 'MULTIPLY', vor.outputs['Distance'], 0.5))
-    _bump(nt, p, h, 0.6, mm(0.25))
-
-    p.inputs['Roughness'].default_value = 0.2  # wet
-    p.inputs['Subsurface Weight'].default_value = 0.3
-    p.inputs['Subsurface Radius'].default_value = (1.0, 0.4, 0.1)
-    p.inputs['Subsurface Scale'].default_value = mm(2)
-    p.inputs['Coat Weight'].default_value = 0.25
-    p.inputs['Coat Roughness'].default_value = 0.08
-    return m
+def outline_all():
+    """Inverted-hull outline on every mesh: a slightly larger, inside-out shell in ink."""
+    ink = ink_material()
+    seen = set()
+    for ob in list(bpy.context.scene.objects):
+        if ob.type not in {'MESH', 'CURVE'}:
+            continue
+        n = len(ob.data.materials)
+        if ob.data.name not in seen:
+            seen.add(ob.data.name)
+            for _ in range(max(n, 1)):
+                ob.data.materials.append(ink)
+        sol = ob.modifiers.new('outline', 'SOLIDIFY')
+        sol.thickness = mm(TOON['outline']['thickness']) / max(ob.matrix_world.to_scale())
+        sol.offset = 1
+        sol.use_flip_normals = True
+        sol.use_rim = False
+        sol.use_even_offset = False  # even offset spikes at sharp corners
+        sol.material_offset = max(n, 1)
 
 
-def grape_skin(c):
-    m, nt, p = _mat('grape')
-    p.inputs['Base Color'].default_value = hex_rgba(c['skin'])
-    p.inputs['Roughness'].default_value = 0.32
-    p.inputs['Subsurface Weight'].default_value = 0.35
-    p.inputs['Subsurface Radius'].default_value = (0.9, 0.2, 0.5)
-    p.inputs['Subsurface Scale'].default_value = mm(2)
-    p.inputs['Sheen Weight'].default_value = 0.55  # the dusty bloom
-    p.inputs['Sheen Tint'].default_value = hex_rgba(c['bloom'])
-    p.inputs['Sheen Roughness'].default_value = 0.45
-    coord = nt.nodes.new('ShaderNodeTexCoord')
-    noise = _node(nt, 'ShaderNodeTexNoise', Scale=140.0, Detail=4.0)
-    nt.links.new(coord.outputs['Object'], noise.inputs['Vector'])
-    _bump(nt, p, noise.outputs['Fac'], 0.15, mm(0.1))
-    return m
+def render_settings():
+    s = bpy.context.scene
+    s.render.engine = 'BLENDER_EEVEE'
+    s.eevee.taa_render_samples = 128
+    s.render.film_transparent = True
+    s.view_settings.view_transform = 'Standard'
+    s.view_settings.look = 'None'
+    # No cast shadows: the toon bands come from the light's angle alone (shadow maps band and stripe).
+    for ob in s.objects:
+        if ob.type == 'LIGHT':
+            ob.data.use_shadow = False
 
 
-def leaf_mat(c):
-    """Mint: puckered between sunken veins, a little translucent."""
-    m, nt, p = _mat('leaf')
-    uv = nt.nodes.new('ShaderNodeTexCoord')
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-    nt.links.new(uv.outputs['UV'], sep.inputs['Vector'])
-    u, v = sep.outputs['X'], sep.outputs['Y']
-    av = _math(nt, 'ABSOLUTE', _math(nt, 'SUBTRACT', v, 0.5))
-    mid = _math(nt, 'LESS_THAN', av, 0.012)
-    side = _math(nt, 'FRACT', _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', u, _math(nt, 'MULTIPLY', av, 0.9)), 8.0))
-    side_v = _math(nt, 'LESS_THAN', _math(nt, 'MINIMUM', side, _math(nt, 'SUBTRACT', 1.0, side)), 0.035)
-    veins = _math(nt, 'MAXIMUM', mid, side_v)
-    noise = _node(nt, 'ShaderNodeTexNoise', Scale=26.0, Detail=5.0)
-    nt.links.new(uv.outputs['UV'], noise.inputs['Vector'])
-    h = _math(nt, 'SUBTRACT', _math(nt, 'MULTIPLY', noise.outputs['Fac'], 0.8), veins)
-    _bump(nt, p, h, 0.7, mm(0.6))
+def peel_colour(c):
+    return c['peel']
 
-    base = hex_rgba(c['leaf'])
-    col = _mix_rgb(nt, veins, base, tuple(min(1, v * 1.6) for v in base[:3]) + (1,))
-    nt.links.new(col, p.inputs['Base Color'])
-    p.inputs['Roughness'].default_value = 0.55
-    p.inputs['Subsurface Weight'].default_value = 0.15
-    p.inputs['Subsurface Radius'].default_value = (0.3, 1.0, 0.2)
-    p.inputs['Subsurface Scale'].default_value = mm(0.6)
-    return m
+
+def slice_colour(c):
+    """The cut face, in the disc's local XY: rind, pith ring, segments split by white membranes."""
+    def build(nt):
+        coord = nt.nodes.new('ShaderNodeTexCoord')
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(coord.outputs['Object'], sep.inputs['Vector'])
+        x, y = sep.outputs['X'], sep.outputs['Y']
+        R = mm(c['radius'])
+        d = _math(nt, 'DIVIDE', _math(nt, 'SQRT', _math(nt, 'ADD', _math(nt, 'MULTIPLY', x, x), _math(nt, 'MULTIPLY', y, y))), R)
+        ang = _math(nt, 'DIVIDE', _math(nt, 'ARCTAN2', y, x), math.tau)
+        f = _math(nt, 'FRACT', _math(nt, 'MULTIPLY', ang, c['segments']))
+        edge = _math(nt, 'MINIMUM', f, _math(nt, 'SUBTRACT', 1.0, f))
+        memb = _math(nt, 'LESS_THAN', _math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', edge, d), R * math.tau / c['segments'] * 1000), 0.7)
+        rind_r = 1 - c['rind']
+        is_rind = _math(nt, 'GREATER_THAN', d, rind_r)
+        is_pith = _math(nt, 'MAXIMUM', _math(nt, 'GREATER_THAN', d, rind_r - c['pith']), _math(nt, 'LESS_THAN', d, 0.12))
+        # Cartoon juice: a few lighter droplets in each segment.
+        vor = _node(nt, 'ShaderNodeTexVoronoi', Scale=160.0, Randomness=0.8)
+        nt.links.new(coord.outputs['Object'], vor.inputs['Vector'])
+        dots = _math(nt, 'LESS_THAN', vor.outputs['Distance'], 0.16)
+        flesh = _mix_rgb(nt, _math(nt, 'MULTIPLY', dots, 0.35), hex_rgba(c['flesh']), (1, 0.85, 0.55, 1))
+        col = _mix_rgb(nt, _math(nt, 'MAXIMUM', is_pith, memb), flesh, hex_rgba(c['pith_col']))
+        return _mix_rgb(nt, is_rind, col, hex_rgba(c['peel']))
+    return build
+
+
+def leaf_colour(c):
+    """Mint: green with lighter vein lines."""
+    def build(nt):
+        uv = nt.nodes.new('ShaderNodeTexCoord')
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(uv.outputs['UV'], sep.inputs['Vector'])
+        u, v = sep.outputs['X'], sep.outputs['Y']
+        av = _math(nt, 'ABSOLUTE', _math(nt, 'SUBTRACT', v, 0.5))
+        mid = _math(nt, 'LESS_THAN', av, 0.02)
+        side = _math(nt, 'FRACT', _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', u, _math(nt, 'MULTIPLY', av, 0.9)), 7.0))
+        side_v = _math(nt, 'MULTIPLY', _math(nt, 'LESS_THAN', _math(nt, 'MINIMUM', side, _math(nt, 'SUBTRACT', 1.0, side)), 0.05),
+                       _math(nt, 'LESS_THAN', av, 0.38))
+        veins = _math(nt, 'MAXIMUM', mid, side_v)
+        return _mix_rgb(nt, veins, hex_rgba(c['leaf']), hex_rgba(c['vein']))
+    return build
 
 
 # --- Geometry -------------------------------------------------------------------
@@ -243,17 +247,6 @@ def _sphere(name, r, segments=96, rings=48):
     bm.to_mesh(me)
     bm.free()
     return _link(bpy.data.objects.new(name, me))
-
-
-def _lumpy(ob, strength, scale):
-    """Organic unevenness: a low-frequency noise displacement along the normals."""
-    tex = bpy.data.textures.new(ob.name + '_lumps', 'CLOUDS')
-    tex.noise_scale = scale
-    d = ob.modifiers.new('lumps', 'DISPLACE')
-    d.texture = tex
-    d.texture_coords = 'OBJECT'
-    d.strength = mm(strength)
-    d.mid_level = 0.5
 
 
 def _calyx(name, r, mat, z, points=5):
@@ -282,13 +275,12 @@ def _calyx(name, r, mat, z, points=5):
 
 
 def build_orange(c, root):
-    peel = citrus_peel('peel', c['peel'], c['pores'], c['pore_depth'])
+    peel = toon('peel', c['peel'])
     ob = _sphere('orange', c['radius'])
     ob.scale.z = c['squash']
     ob.data.materials.append(peel)
-    _lumpy(ob, 0.8, 0.03)
     _smooth(ob, 1)
-    cap = _calyx('calyx', 5, simple('stem', '#5C6B2A', 0.55), c['radius'] * c['squash'] - 0.6)
+    cap = _calyx('calyx', 5, toon('stem', c['stem']), c['radius'] * c['squash'] - 0.6)
     for o in (ob, cap):
         o.parent = root
     root.rotation_euler = (math.radians(28), math.radians(12), 0)  # show the stem end, like a cutout photo
@@ -317,8 +309,8 @@ def build_slice(c, root):
     bm.to_mesh(me)
     bm.free()
     ob = _link(bpy.data.objects.new('slice', me))
-    flesh = slice_flesh(c)
-    peel = citrus_peel('peel', c['peel'], 900, 0.3)
+    flesh = toon('flesh', slice_colour(c))
+    peel = toon('peel', c['peel'])
     ob.data.materials.append(flesh)
     ob.data.materials.append(peel)
     for poly in ob.data.polygons:  # rind faces point outward radially; the rest is flesh
@@ -333,7 +325,7 @@ def build_slice(c, root):
 
 def build_grape(c, root):
     rnd = random.Random(7)
-    skin = grape_skin(c)
+    skin = toon('grape', c['skin'])
     H, top = c['height'], c['top_radius']
     placed = []
     tries = 0
@@ -369,7 +361,7 @@ def build_grape(c, root):
     for i, (x, z) in enumerate(pts):
         sp.points[i].co = (mm(x), 0, mm(z), 1)
     stem = _link(bpy.data.objects.new('stem', cu))
-    stem.data.materials.append(simple('wood', '#6B5A2E', 0.7))
+    stem.data.materials.append(toon('wood', c['stem']))
     stem.parent = root
     root.rotation_euler = (math.radians(-8), 0, math.radians(-14))
 
@@ -418,21 +410,15 @@ def build_lime(c, root):
         prof.append((r, z))
     prof = [(0, -R * k - 2.5), (2.2, -R * k - 1.2)] + prof[2:-2] + [(2.2, R * k + 1.2), (0, R * k + 2.5)]
     ob = lathe('lime', catmull_rom(prof, 4), steps=96)
-    ob.data.materials.append(citrus_peel('peel', c['peel'], c['pores'], c['pore_depth']))
-    _lumpy(ob, 0.6, 0.03)
+    ob.data.materials.append(toon('peel', c['peel']))
     _smooth(ob, 1)
     ob.parent = root
     ob.rotation_euler = (0, math.radians(90), 0)  # lying on its side
     leaf = _leaf(c, c['leaf_len'])
-    leaf.data.materials.append(leaf_mat(c))
+    leaf.data.materials.append(toon('leaf', leaf_colour(c)))
     leaf.parent = root
     leaf.location = (mm(-6), mm(-4), mm(R - 3))
     leaf.rotation_euler = (math.radians(-18), math.radians(-22), math.radians(28))
-    leaf2 = leaf.copy()
-    _link(leaf2)
-    leaf2.scale = (0.75, 0.75, 0.75)
-    leaf2.location = (mm(-4), mm(2), mm(R - 2))
-    leaf2.rotation_euler = (math.radians(30), math.radians(-10), math.radians(140))
     root.rotation_euler = (math.radians(-14), 0, math.radians(-16))
 
 
@@ -444,6 +430,8 @@ def build(fruit_id):
     _link(root)
     root.location = (0, 0, mm(CENTRE_Z))
     BUILDERS[fruit_id](FRUIT[fruit_id], root)
+    bpy.context.view_layer.update()
+    outline_all()
     return root
 
 

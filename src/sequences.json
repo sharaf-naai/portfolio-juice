@@ -33,5 +33,27 @@
       "width": 500,
       "height": 1564
     }
+  },
+  "fruit": {
+    "orange": {
+      "src": "/img/fruit-orange.webp",
+      "width": 360,
+      "height": 350
+    },
+    "slice": {
+      "src": "/img/fruit-slice.webp",
+      "width": 360,
+      "height": 243
+    },
+    "grape": {
+      "src": "/img/fruit-grape.webp",
+      "width": 229,
+      "height": 360
+    },
+    "lime": {
+      "src": "/img/fruit-lime.webp",
+      "width": 334,
+      "height": 360
+    }
   }
 }

@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { bottleImage, content, flavours } from '../content';
 import { arrowSwoop } from '../icons';
+import sequences from '../sequences.json';
 
 /**
  * Scenes 4 + 5: headline rise and flavour lineup.
@@ -19,12 +20,14 @@ export const lineupConfig = {
   idle: { rotate: 10, duration: 5 },
 };
 
+/** Cartoon fruit cutouts (scripts/blender/fruit.py, encoded by scripts/encode-frames.mjs). */
+const cutouts = sequences.fruit as Record<string, { src: string; width: number; height: number }>;
 const fruit = [
-  { id: 'orange', src: '/img/placeholder/fruit-orange.svg', depth: 0.6, side: -1 },
-  { id: 'slice', src: '/img/placeholder/fruit-slice.svg', depth: 1, side: -1 },
-  { id: 'grape', src: '/img/placeholder/fruit-grape.svg', depth: 0.8, side: 1 },
-  { id: 'lime', src: '/img/placeholder/fruit-lime.svg', depth: 1.2, side: 1 },
-];
+  { id: 'orange', depth: 0.6, side: -1 },
+  { id: 'slice', depth: 1, side: -1 },
+  { id: 'grape', depth: 0.8, side: 1 },
+  { id: 'lime', depth: 1.2, side: 1 },
+].map((f) => ({ ...f, ...cutouts[f.id] }));
 
 export function renderLineup(): string {
   const l = content.lineup;
@@ -37,7 +40,7 @@ export function renderLineup(): string {
     .join(' ')}</p>
 
   <div class="lineup__fruit" aria-hidden="true">
-    ${fruit.map((f) => `<img class="fruit fruit--${f.id}" src="${f.src}" data-depth="${f.depth}" data-side="${f.side}" width="200" height="200" alt="" loading="lazy" />`).join('')}
+    ${fruit.map((f) => `<img class="fruit fruit--${f.id}" src="${f.src}" data-depth="${f.depth}" data-side="${f.side}" width="${f.width}" height="${f.height}" alt="" loading="lazy" />`).join('')}
   </div>
 
   <ul class="lineup__bottles">
