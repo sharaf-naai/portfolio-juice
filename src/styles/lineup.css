@@ -1,4 +1,4 @@
-/* Scenes 4 + 5: headline rise + flavour lineup */
+/* The ingredients lineup (5c) */
 .lineup {
   --u: min(1vw, 1.8vh);
   background: var(--cream);
@@ -6,7 +6,7 @@
   height: 100svh;
   text-align: center;
 }
-.lineup__headline {
+.lineup__title {
   position: absolute;
   left: 0;
   right: 0;
@@ -16,22 +16,16 @@
   line-height: 0.98;
   letter-spacing: -0.045em;
   color: var(--ink);
-  z-index: 1; /* passes behind the bottle as it rises */
-}
-.lineup__headline span { display: block; }
-.lineup__sub {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--u) * 15.2);
-  font-weight: 800;
-  font-size: calc(var(--u) * 4.6);
-  line-height: 1;
-  letter-spacing: -0.045em;
-  color: var(--peel);
   z-index: 1;
 }
-.lineup__sub .w { display: inline-block; }
+.lineup__hint {
+  position: absolute;
+  left: calc(50% + var(--u) * 19);
+  top: calc(var(--u) * 5);
+  transform: rotate(-7deg);
+  text-align: left;
+  z-index: 1;
+}
 
 .lineup__bottles {
   position: absolute;
@@ -75,6 +69,7 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 75%, transparent), transparent);
   opacity: 0;
+  pointer-events: none; /* it's wider than the bottle: don't steal its neighbours' clicks */
   transition: opacity 0.35s ease;
 }
 .lineup__bottle { transition: transform 0.35s var(--ease-spring), opacity 0.35s ease; }
@@ -82,6 +77,52 @@
 .lineup__item.is-active .lineup__bottle { opacity: 1; transform: translateY(-14px) scale(1.04); }
 .lineup__item.is-active .lineup__bottle::before { opacity: 1; }
 .lineup__bottle:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 12px; }
+
+/* Ingredient card: pops up above a hovered (desktop) or tapped bottle. */
+.lineup__card {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--u) * 1.2);
+  z-index: 5;
+  width: max(190px, calc(var(--u) * 17));
+  margin-left: calc(max(190px, calc(var(--u) * 17)) * -0.5);
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 1.4);
+  border-radius: var(--radius-card);
+  background: var(--cream);
+  box-shadow: 0 0 0 2px var(--ink), 0 18px 40px -22px color-mix(in srgb, var(--ink) 50%, transparent);
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
+}
+.lineup__item--orange .lineup__card { --label: var(--label-orange); }
+.lineup__item--mojito .lineup__card { --label: var(--label-mojito); }
+.lineup__item--grape .lineup__card { --label: var(--label-grape); }
+.lineup__card-name { font-size: max(24px, calc(var(--u) * 2.4)); color: var(--label); }
+.lineup__card-list { margin-top: 6px; font-size: max(13px, calc(var(--u) * 1)); line-height: 1.3; }
+.lineup__card-facts { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.lineup__card-facts span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--label) 14%, var(--cream));
+  font-size: max(11px, calc(var(--u) * 0.85));
+  white-space: nowrap;
+}
+.lineup__card-per { margin-top: 6px; font-size: max(11px, calc(var(--u) * 0.8)); opacity: 0.6; }
+.lineup__item.is-active .lineup__card { opacity: 1; transform: none; }
+.lineup__label > span { display: inline-block; transition: opacity 0.2s; }
+.lineup__item.is-active .lineup__label > span { opacity: 0; }
+@media (hover: hover) {
+  .lineup__item:has(.lineup__bottle:hover) .lineup__card { opacity: 1; transform: none; }
+  .lineup__item:has(.lineup__bottle:hover) .lineup__label > span { opacity: 0; }
+}
+
+/* Spin: once the first frame is in, the canvas takes over from the still (same picture). */
+.lineup__spin { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.can-spin .lineup__spin { visibility: visible; }
+.can-spin .lineup__bottle img { visibility: hidden; }
 
 .lineup__label {
   position: absolute;
@@ -102,8 +143,8 @@
 
 @media (max-width: 767px) {
   .lineup { --u: 1.9vw; }
-  .lineup__headline { top: 12vh; font-size: 9vw; }
-  .lineup__sub { top: calc(12vh + 20vw); font-size: 9vw; }
+  .lineup__title { top: 12vh; font-size: 9vw; }
+  .lineup__hint { left: auto; right: 6vw; top: calc(12vh + 12vw); }
   .lineup__bottle { width: 17vw; }
   .is-side .lineup__bottle { width: calc(17vw * 0.78); }
   .lineup__label { font-size: 16px; }

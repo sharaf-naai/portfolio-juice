@@ -2,22 +2,25 @@ import gsap from 'gsap';
 import { bottleImage, content, flavours } from '../content';
 import { arrowSwoop } from '../icons';
 import sequences from '../sequences.json';
+import { SequencePlayer, type SequenceInfo } from '../sequence';
 
 /**
- * Scenes 4 + 5: headline rise and flavour lineup.
- * Added to the stage timeline that features.ts pins. Timings are relative to where scene 4 starts.
+ * The ingredients lineup (sub-phase 5c): the travelling orange bottle drops into the middle,
+ * Mojito and Grape rise in beside it. Hover (desktop) or tap a bottle: it lifts, spins once and
+ * an ingredient card pops up. Added to the stage timeline that features.ts pins; timings are
+ * relative to where this scene starts.
  */
 export const lineupConfig = {
   sideScale: 0.78,
-  overlap: 0.4, // scene 4 starts this long before the last card has left
-  headline: { at: 0, duration: 2.6, fromY: 95 }, // vh
-  bottle: { at: 2.2, duration: 1.6 },
-  sides: { at: 2.6, duration: 1.3, stagger: 0.15, fromY: 60 }, // vh
-  sub: { at: 3, duration: 0.6, stagger: 0.18 },
-  labels: { at: 3.6, duration: 0.5 },
-  fruit: { at: 2.6, duration: 1.8, fromX: 34, fromY: 18 }, // vw / vh, scaled by depth
+  overlap: 0.4, // the scene starts this long before the last card has left
+  bottle: { at: 0.4, duration: 1.6 },
+  title: { at: 0.6, duration: 1.2, fromY: 30 }, // vh
+  sides: { at: 0.8, duration: 1.3, stagger: 0.15, fromY: 60 }, // vh
+  labels: { at: 1.8, duration: 0.5 },
+  fruit: { at: 0.8, duration: 1.8, fromX: 34, fromY: 18 }, // vw / vh, scaled by depth
   hold: 0.8, // still frame at the end of the pin
   idle: { rotate: 10, duration: 5 },
+  spin: { duration: 1.1, ease: 'power2.inOut' }, // one turn on hover / tap
 };
 
 /** Cartoon fruit cutouts (scripts/blender/fruit.py, encoded by scripts/encode-frames.mjs). */
@@ -32,12 +35,9 @@ const fruit = [
 export function renderLineup(): string {
   const l = content.lineup;
   return `
-<section class="scene lineup" id="lineup" aria-label="Flavours">
-  <h2 class="lineup__headline">${l.headline.map((s) => `<span>${s}</span>`).join('')}</h2>
-  <p class="lineup__sub">${l.sub
-    .split(' ')
-    .map((w) => `<span class="w">${w}</span>`)
-    .join(' ')}</p>
+<section class="scene lineup" id="lineup" aria-label="Ingredients">
+  <h2 class="lineup__title">${l.title}</h2>
+  <p class="note lineup__hint">${l.hint}</p>
 
   <div class="lineup__fruit" aria-hidden="true">
     ${fruit.map((f) => `<img class="fruit fruit--${f.id}" src="${f.src}" data-depth="${f.depth}" data-side="${f.side}" width="${f.width}" height="${f.height}" alt="" loading="lazy" />`).join('')}
@@ -48,10 +48,20 @@ export function renderLineup(): string {
       .map((id) => {
         const fl = flavours[id];
         const side = id !== 'orange';
-        return `<li class="lineup__item lineup__item--${id}${side ? ' is-side' : ''}">
-        ${fl.label ? `<p class="note lineup__label">${fl.label}${arrowSwoop}</p>` : ''}
-        <button class="lineup__bottle" type="button" aria-label="${fl.name}" aria-pressed="false">
+        return `<li class="lineup__item lineup__item--${id}${side ? ' is-side' : ''}" data-flavour="${id}">
+        ${fl.label ? `<p class="note lineup__label"><span>${fl.label}${arrowSwoop}</span></p>` : ''}
+        <div class="lineup__card" id="card-${id}" role="note">
+          <h3 class="display lineup__card-name">${fl.name}</h3>
+          <p class="lineup__card-list">${fl.ingredients}</p>
+          <p class="lineup__card-facts">
+            <span><strong>${fl.kcal}</strong> ${l.card.kcal}</span>
+            <span><strong>${fl.vitC}%</strong> ${l.card.vitC}</span>
+          </p>
+          <p class="lineup__card-per">${l.card.per}</p>
+        </div>
+        <button class="lineup__bottle" type="button" aria-label="${fl.name}" aria-pressed="false" aria-describedby="card-${id}">
           <img src="${fl.still}" width="${bottleImage.width}" height="${bottleImage.height}" alt="" loading="lazy" />
+          <canvas class="lineup__spin" width="${bottleImage.width}" height="${bottleImage.height}" aria-hidden="true"></canvas>
         </button>
       </li>`;
       })
@@ -60,10 +70,31 @@ export function renderLineup(): string {
 </section>`;
 }
 
+// One spin player per flavour, created on first use. Orange reuses the big turn frames (already
+// loaded by the features scene); the others have small frames of their own.
+const spinners: Record<string, { player: SequencePlayer; turn: { p: number } }> = {};
+
+function spin(item: HTMLElement) {
+  const id = item.dataset.flavour!;
+  const info = (sequences.sequences as Record<string, SequenceInfo>)[id];
+  if (!info) return; // not rendered yet: the still just lifts
+  let s = spinners[id];
+  if (!s) {
+    const canvas = item.querySelector<HTMLCanvasElement>('.lineup__spin')!;
+    const player = new SequencePlayer(canvas, info, canvas, { lazy: true, size: info.sizes.d ? undefined : 's' });
+    player.start();
+    player.ready(1 / info.count).then(() => item.classList.add('can-spin'));
+    s = spinners[id] = { player, turn: { p: 0 } };
+  }
+  const c = lineupConfig.spin;
+  const { player, turn } = s;
+  gsap.to(turn, { p: Math.floor(turn.p) + 1, duration: c.duration, ease: c.ease, overwrite: true, onUpdate: () => player.setProgress(turn.p) });
+}
+
 /**
- * Tap (or click) a bottle to highlight it: it lifts and glows and the others step back.
- * Tapping it again, or tapping outside, clears it. CSS does the motion (lineup.css).
- * Delegated on the document, so it survives choreography rebuilds. Call once.
+ * Hover (desktop) or tap a bottle: it lifts, glows and spins, and its ingredient card pops up;
+ * a tapped bottle stays chosen and the others step back. Tapping it again, or outside, clears it.
+ * CSS does the lift and the card (lineup.css). Delegated, so it survives rebuilds. Call once.
  */
 export function bindLineup(): void {
   const list = document.querySelector<HTMLElement>('.lineup__bottles')!;
@@ -74,11 +105,17 @@ export function bindLineup(): void {
       b.closest('.lineup__item')!.classList.toggle('is-active', on);
     });
     list.classList.toggle('has-active', !!btn);
+    if (btn) spin(btn.closest<HTMLElement>('.lineup__item')!);
   };
   document.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLButtonElement>('.lineup__bottle');
     select(btn && btn.getAttribute('aria-pressed') !== 'true' ? btn : null);
   });
+  if (window.matchMedia('(hover: hover)').matches) {
+    list.querySelectorAll<HTMLElement>('.lineup__item').forEach((item) =>
+      item.querySelector('.lineup__bottle')!.addEventListener('mouseenter', () => spin(item)),
+    );
+  }
 }
 
 /** Slow idle rotation on the fruit. Returned paused: the stage plays it while pinned. */
@@ -96,7 +133,7 @@ export function lineupIdle(): gsap.core.Animation[] {
   );
 }
 
-/** Scene 4 (headline rise) and scene 5 (lineup), appended to the stage timeline at `at`. */
+/** The ingredients lineup, appended to the stage timeline at `at`. */
 export function addLineup(tl: gsap.core.Timeline, at: number): void {
   const c = lineupConfig;
   const vw = (n: number) => () => (window.innerWidth * n) / 100;
@@ -116,18 +153,14 @@ export function addLineup(tl: gsap.core.Timeline, at: number): void {
     };
   };
 
-  tl.addLabel('rise', at);
   gsap.set('.lineup__item--orange', { autoAlpha: 0 });
 
-  // Scene 4: the headline rises from below, passing behind the bottle, to the top.
-  tl.fromTo('.lineup__headline', { y: vh(c.headline.fromY) }, { y: 0, duration: c.headline.duration, ease: 'power1.out', immediateRender: true }, at + c.headline.at);
-
-  // Scene 5: the bottle drops into the lineup, the side bottles rise in to flank it.
+  // The title rises in; the bottle drops into the lineup, the side bottles rise in to flank it.
+  tl.fromTo('.lineup__title', { y: vh(c.title.fromY), autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: c.title.duration, ease: 'power2.out', immediateRender: true }, at + c.title.at);
   tl.addLabel('lineup', at + c.bottle.at)
     .to('.features__bottle', { x: () => land().x, y: () => land().y, scale: () => land().scale, duration: c.bottle.duration, ease: 'power2.inOut' }, at + c.bottle.at)
     .fromTo('.lineup__item.is-side', { y: vh(c.sides.fromY), autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: c.sides.duration, stagger: c.sides.stagger, ease: 'power2.out', immediateRender: true }, at + c.sides.at)
-    .fromTo('.lineup__sub .w', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: c.sub.duration, stagger: c.sub.stagger, ease: 'power2.out', immediateRender: true }, at + c.sub.at)
-    .fromTo('.lineup__label', { autoAlpha: 0 }, { autoAlpha: 1, duration: c.labels.duration, immediateRender: true }, at + c.labels.at);
+    .fromTo('.lineup__label, .lineup__hint', { autoAlpha: 0 }, { autoAlpha: 1, duration: c.labels.duration, immediateRender: true }, at + c.labels.at);
 
   // Fruit drifts in from the edges; deeper fruit travels further (parallax).
   gsap.utils.toArray<HTMLElement>('.fruit').forEach((el) => {

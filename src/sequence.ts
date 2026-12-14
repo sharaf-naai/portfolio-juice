@@ -7,7 +7,8 @@
  * - Always draws the nearest loaded frame (wrapping: the sequence is a full 360°).
  * - Redraws only when the frame to show changes, and only inside requestAnimationFrame.
  * - Canvas backing store = CSS size × devicePixelRatio (capped at 2).
- * - Nothing past frame 0 loads until the target element is near the viewport.
+ * - Nothing past frame 0 loads until the target element is near the viewport
+ *   (or, with `lazy`, nothing at all until start() is called).
  */
 
 export interface SequenceInfo {
@@ -16,8 +17,18 @@ export interface SequenceInfo {
   formats: string[];
   width: number;
   height: number;
-  sizes: { d: number; m: number };
+  /** Encoded widths: d desktop, m mobile, s small (lineup spins). Not every sequence has all. */
+  sizes: Partial<Record<FrameSize, number>>;
   placeholder: string;
+}
+
+export type FrameSize = 'd' | 'm' | 's';
+
+export interface PlayerOptions {
+  /** Fixed frame size; default: d on desktop, m below the mobile breakpoint. */
+  size?: FrameSize;
+  /** Load nothing (not even frame 0) until start() is called. */
+  lazy?: boolean;
 }
 
 export const sequenceConfig = {
@@ -77,6 +88,7 @@ export class SequencePlayer {
     private info: SequenceInfo,
     /** Element whose visibility starts the full load (default: the canvas). */
     trigger: Element = canvas,
+    private options: PlayerOptions = {},
   ) {
     this.ctx = canvas.getContext('2d')!;
     this.frames = new Array(info.count);
@@ -91,6 +103,7 @@ export class SequencePlayer {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(canvas);
 
+    if (options.lazy) return;
     // Frame 0 is eager; the rest waits until the bottle is (nearly) on screen.
     this.load([0]);
     this.io = new IntersectionObserver(
@@ -130,14 +143,16 @@ export class SequencePlayer {
     this.frames.forEach((f) => f?.close());
   }
 
-  private start() {
+  /** Loads every frame, in progressive order. */
+  start() {
     if (this.started) return;
     this.started = true;
-    this.load(loadOrder(this.info.count).slice(1));
+    const order = loadOrder(this.info.count);
+    this.load(this.options.lazy ? order : order.slice(1)); // frame 0 is already loading unless lazy
   }
 
   private async url(i: number): Promise<string> {
-    const size = window.innerWidth < sequenceConfig.mobileBreakpoint ? 'm' : 'd';
+    const size = this.options.size ?? (window.innerWidth < sequenceConfig.mobileBreakpoint ? 'm' : 'd');
     const fmt = this.info.formats.includes('avif') && (await supportsAvif()) ? 'avif' : 'webp';
     return `${this.info.path}${size}_${String(i).padStart(3, '0')}.${fmt}`;
   }

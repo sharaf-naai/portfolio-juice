@@ -18,6 +18,10 @@ export interface Flavour {
   label?: string;
   /** Front still (Blender render, encoded by scripts/encode-frames.mjs). */
   still: string;
+  /** Ingredient card in the lineup. Per bottle; vitamin C as % of the daily reference intake. */
+  ingredients: string;
+  kcal: number;
+  vitC: number;
 }
 
 export const flavours: Record<FlavourId, Flavour> = {
@@ -25,18 +29,27 @@ export const flavours: Record<FlavourId, Flavour> = {
     id: 'orange',
     name: 'Orange',
     still: still('orange'),
+    ingredients: '4 oranges. That’s it.',
+    kcal: 145,
+    vitC: 100,
   },
   mojito: {
     id: 'mojito',
     name: 'Mojito',
     label: 'Mojito',
     still: still('mojito'),
+    ingredients: 'Apple, lime, fresh mint, a pinch of sea salt',
+    kcal: 120,
+    vitC: 60,
   },
   grape: {
     id: 'grape',
     name: 'Grape',
     label: 'Grape',
     still: still('grape'),
+    ingredients: 'Red grapes, a squeeze of lemon',
+    kcal: 160,
+    vitC: 25,
   },
 };
 
@@ -59,7 +72,7 @@ export const content = {
       { id: 'youtube', label: 'YouTube', href: '#' },
     ],
     nav: [
-      { label: 'Ingredients', href: '#features' },
+      { label: 'Ingredients', href: '#lineup' },
       { label: 'Benefits', href: '#features' },
       { label: 'Reviews', href: '#lineup' },
     ],
@@ -82,6 +95,10 @@ export const content = {
   },
 
   lineup: {
+    // Ingredients lineup (5c). The headline comes back in the split (5d), the sub in the finale (5g).
+    title: 'Nothing to hide.',
+    hint: 'pick a bottle,\npeek inside',
+    card: { kcal: 'kcal', vitC: 'vitamin C', per: 'per bottle' },
     headline: ['Squeezed, just the', 'way you like it.'],
     sub: 'What’s your flavour?',
     order: ['mojito', 'orange', 'grape'] as FlavourId[],

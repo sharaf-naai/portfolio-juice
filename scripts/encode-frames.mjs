@@ -20,8 +20,11 @@ import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const config = {
-  sequences: ['orange'],
-  sizes: { d: 500, m: 300 }, // capped at the crop width: never upscaled
+  // Which turns to encode, at which sizes: the orange turn plays big on the page; every flavour
+  // spins in the lineup (orange reuses its big frames, already loaded). A turn still rendering is skipped.
+  sequences: { orange: ['d', 'm'], mojito: ['s'], grape: ['s'] },
+  turnFrames: 96,
+  sizes: { d: 500, m: 300, s: 220 }, // capped at the crop width: never upscaled
   crop: { alpha: 8, pad: 24 }, // source px around the silhouette
   solid: { edge: 64 }, // alpha above which a pixel counts as the silhouette's edge
   webp: { quality: 70, alphaQuality: 70, effort: 6, smartSubsample: true },
@@ -76,19 +79,25 @@ const crop = await cropBox();
 console.log('crop', crop);
 const cropped = (file) => sharp(file).extract(crop);
 
-for (const id of stillsOnly ? [] : config.sequences) {
+for (const [id, keys] of stillsOnly ? [] : Object.entries(config.sequences)) {
   const src = `${root}assets-src/render/${id}`;
-  const frames = readdirSync(src).filter((f) => /^turn_\d+\.png$/.test(f)).sort();
-  if (!frames.length) throw new Error(`no frames in ${src}`);
+  const frames = existsSync(src) ? readdirSync(src).filter((f) => /^turn_\d+\.png$/.test(f)).sort() : [];
+  if (frames.length < config.turnFrames) {
+    console.warn(`skip ${id}: ${frames.length}/${config.turnFrames} turn frames rendered`);
+    if (previous.sequences?.[id]) manifest.sequences[id] = previous.sequences[id];
+    continue;
+  }
+  const sizes = Object.fromEntries(keys.map((k) => [k, config.sizes[k]]));
   const out = `${root}public/seq/${id}`;
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
-  const totals = { webp: { d: 0, m: 0 }, avif: { d: 0, m: 0 } };
+  const totals = { webp: { d: 0, m: 0, s: 0 }, avif: { d: 0, m: 0, s: 0 } };
+  const ref = keys.includes('d') ? 'd' : keys[0]; // size the budget and AVIF choice are judged on
   let maxD = 0;
   for (const [i, f] of frames.entries()) {
     const n = String(i).padStart(3, '0');
-    for (const [k, w] of Object.entries(config.sizes)) {
+    for (const [k, w] of Object.entries(sizes)) {
       const base = cropped(`${src}/${f}`).resize({ width: Math.min(w, crop.width) });
       const webp = await base.clone().webp(config.webp).toBuffer();
       const avif = await base.clone().avif(config.avif).toBuffer();
@@ -96,14 +105,14 @@ for (const id of stillsOnly ? [] : config.sequences) {
       writeFileSync(`${out}/${k}_${n}.avif`, avif);
       totals.webp[k] += webp.length;
       totals.avif[k] += avif.length;
-      if (k === 'd') maxD = Math.max(maxD, Math.min(webp.length, avif.length));
+      if (k === ref) maxD = Math.max(maxD, Math.min(webp.length, avif.length));
     }
     process.stdout.write(`\r${id} ${i + 1}/${frames.length}`);
   }
   console.log();
 
   // Keep AVIF only if it is smaller overall; WebP always ships as the fallback.
-  const useAvif = totals.avif.d < totals.webp.d;
+  const useAvif = totals.avif[ref] < totals.webp[ref];
   if (!useAvif) for (const f of readdirSync(out)) if (f.endsWith('.avif')) rmSync(`${out}/${f}`);
 
   const placeholder = await cropped(`${src}/${frames[0]}`)
@@ -117,18 +126,16 @@ for (const id of stillsOnly ? [] : config.sequences) {
     formats: useAvif ? ['avif', 'webp'] : ['webp'],
     width: crop.width,
     height: crop.height,
-    sizes: config.sizes,
+    sizes,
     placeholder: `data:image/webp;base64,${placeholder.toString('base64')}`,
   };
 
   for (const fmt of ['webp', 'avif']) {
-    console.log(
-      `${id} ${fmt}: desktop ${kb(totals[fmt].d / frames.length)} KB/frame, ${(totals[fmt].d / 1048576).toFixed(2)} MB total;` +
-        ` mobile ${kb(totals[fmt].m / frames.length)} KB/frame, ${(totals[fmt].m / 1048576).toFixed(2)} MB total`,
-    );
+    const parts = keys.map((k) => `${k} ${kb(totals[fmt][k] / frames.length)} KB/frame (${(totals[fmt][k] / 1048576).toFixed(2)} MB)`);
+    console.log(`${id} ${fmt}: ${parts.join(', ')}`);
   }
-  console.log(`${id}: shipping ${manifest.sequences[id].formats.join(' + ')}, largest desktop frame ${kb(maxD)} KB`);
-  const seqMB = Math.min(totals.webp.d, totals.avif.d) / 1048576;
+  console.log(`${id}: shipping ${manifest.sequences[id].formats.join(' + ')}, largest ${ref} frame ${kb(maxD)} KB`);
+  const seqMB = Math.min(totals.webp[ref], totals.avif[ref]) / 1048576;
   if (maxD / 1024 > config.budget.frameKB || seqMB > config.budget.sequenceMB) {
     console.warn(`⚠ ${id} is over budget (≤ ${config.budget.frameKB} KB/frame, ≤ ${config.budget.sequenceMB} MB)`);
   }
