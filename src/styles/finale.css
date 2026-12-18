@@ -56,6 +56,16 @@
 @media (hover: hover) { .finale__bottle img:hover { transform: translateY(-8px); } }
 .finale__cta { position: relative; z-index: 1; font-size: clamp(15px, 1.1vw, 18px); }
 
+.finale__credit {
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+  font-size: 14px;
+  line-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .finale__fruit { position: absolute; inset: 0; pointer-events: none; }
 .finale__fruit img { position: absolute; height: auto; translate: -50% -50%; }
 

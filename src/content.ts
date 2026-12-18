@@ -136,6 +136,7 @@ export const content = {
   /** Finale (5g): the three bottles reunite. The page ends here. */
   finale: {
     title: 'What’s your flavour?',
+    caseStudy: 'How Sharaf Naai animated the bottle',
     note: 'can’t pick?\ntry the mixed pack',
     cta: 'Shop jouci',
   },

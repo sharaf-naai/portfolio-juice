@@ -47,6 +47,7 @@ export function renderFinale(): string {
       .join('')}
   </ul>
   <a class="pill pill--ink finale__cta" href="#shop" data-shop=""><span class="arrow">${arrowRight}</span>${f.cta}</a>
+  <a class="finale__credit" href="https://www.sharafnaai.dev/projects/jouci">${f.caseStudy}</a>
 </section>`;
 }
 
